@@ -149,6 +149,7 @@ def travel_line(slug, city):
 
 FEE_NOTE = "Items with extra dump fees (couches, mattresses, Freon appliances, tires, TVs) add to the total, and you always get the full price before we start."
 NO_HAZ = "We don’t take paint, chemicals or other hazardous waste."
+HAZ_CLEAN = "Hoarder, animal-waste, mold and other hazardous cleanouts cost extra, quoted per job once we see photos."
 
 
 def truck(frac):
@@ -346,7 +347,7 @@ def pricing(extra=""):
     <div class="sec-head center reveal"><span class="eyebrow">Simple pricing</span><h2>Pay only for the space your stuff takes</h2>
       <p class="lede center">Loading, haul-away and disposal are all included. Text a photo and we’ll tell you exactly where you land before we come out.</p></div>
     <div class="tiers">{cards}</div>
-    <p class="tier-note reveal"><b>Prices are starting points.</b> Your total can be higher if your load includes items the dump charges extra for: couches and sectionals, mattresses and box springs, appliances with Freon (fridges, freezers, AC units), tires, and TVs and electronics.{extra_html} We’ll always give you the full price before we start. {NO_HAZ}</p>
+    <p class="tier-note reveal"><b>Prices are starting points.</b> Your total can be higher if your load includes items the dump charges extra for: couches and sectionals, mattresses and box springs, appliances with Freon (fridges, freezers, AC units), tires, and TVs and electronics.{extra_html} {HAZ_CLEAN} We’ll always give you the full price before we start. {NO_HAZ}</p>
     {TRAVEL_HTML}
     <div class="tier-foot reveal">
       <ul><li>{CHECK}Price set before we start, no surprises</li><li>{CHECK}Bigger than a full load? Around $40 per extra cubic yard</li></ul>
@@ -507,12 +508,12 @@ def fix_faq(slug, p, city=None):
     for q, a in p["faq"]:
         ql = q.lower()
         if ("cost" in ql or "price" in ql) and p["kind"] == "city":
-            a = f"Our minimum pickup in {city} is $199 for a single item or small load. Bigger jobs are priced by how much truck space your load takes. {TIER_GUIDE} {travel_line(slug, city)} {FEE_NOTE}"
+            a = f"Our minimum pickup in {city} is $199 for a single item or small load. Bigger jobs are priced by how much truck space your load takes. {TIER_GUIDE} {travel_line(slug, city)} {FEE_NOTE} {HAZ_CLEAN}"
         elif ("cost" in ql or "price" in ql) and p["kind"] == "service":
             a = re.sub(r"\s*Call or text( us)?( \(507\) 298-1179)? for a (fast|quick) estimate\.?", "", a).strip()
-            a = f"{a} {TIER_GUIDE} {FEE_NOTE}"
+            a = f"{a} {TIER_GUIDE} {FEE_NOTE} {HAZ_CLEAN}"
         elif q.startswith("What items do you take"):
-            a = f"Almost everything: furniture, appliances, mattresses, electronics, construction debris, yard waste, garage contents and general clutter. {NO_HAZ}"
+            a = f"Almost everything: furniture, appliances, mattresses, electronics, construction debris, yard waste, garage contents and general clutter. {NO_HAZ} {HAZ_CLEAN}"
         a = a.replace("appliances, paint cans, scrap wood", "appliances, scrap wood")
         out.append((q, a))
     return out
@@ -663,7 +664,7 @@ def build_service(slug, p):
     <div class="reveal"><span class="eyebrow">{s["name"]}</span><h2 style="margin-top:12px">{esc(intro["h2"])}</h2>{paras}</div>
     <div class="local-card reveal"><h3>What we take</h3>
       <ul class="take">{items}</ul>
-      <p class="take-note">{"<sup>*</sup>Extra disposal fee, included in your quote. " if has_fee else ""}{NO_HAZ}</p>
+      <p class="take-note">{"<sup>*</sup>Extra disposal fee, included in your quote. " if has_fee else ""}{NO_HAZ} {HAZ_CLEAN}</p>
       <a class="btn btn-green" href="#quote">Get a free quote</a></div>
   </div>
 </section>'''
@@ -751,6 +752,7 @@ PARTNER_FAQ = [
     ("How fast can you get there?", "Listings and turnovers jump our schedule. We’re usually out within 2 days, often sooner."),
     ("Do you offer a rate for regular turnovers?", "Yes. Property managers with regular turnovers get a flat per-unit rate, so you’re not getting a new quote every time."),
     ("Is there anything you can’t take?", "We don’t take paint, chemicals or other hazardous waste. Everything else in a typical house or unit, we haul."),
+    ("Do you handle hoarder or unsanitary cleanouts?", "Yes. Hoarder, animal-waste, mold and other hazardous cleanouts cost extra, quoted per job once we see photos."),
 ]
 
 

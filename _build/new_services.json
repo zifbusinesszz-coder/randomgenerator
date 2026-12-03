@@ -16,7 +16,7 @@
    ["Does someone need to be at the house?", "No. Many families and realtors give us a lockbox code or meet us to unlock. We send photos when the job is done."],
    ["Can you work with the realtor or executor?", "Yes. We coordinate directly with whoever is handling the property, and we can schedule around showings and closing dates."],
    ["How long does an estate cleanout take?", "Most houses are done in a day. Very full homes can take longer, and we’ll tell you up front."],
-   ["What can’t you take?", "We don’t take paint, chemicals or other hazardous waste. Everything else in a typical home, we haul."]
+   ["What can’t you take?", "We don’t take paint, chemicals or other hazardous waste. Everything else in a typical home, we haul. Hoarder, animal-waste, mold and other hazardous cleanouts cost extra, quoted per job once we see photos."]
   ]
  },
  "basement-cleanout": {
@@ -36,7 +36,7 @@
    ["Do you remove water-damaged items after a flood?", "Yes. We haul wet carpet, padding, furniture and boxes. Let us know about the damage when you text photos."],
    ["Can you take an old couch that doesn’t fit up the stairs?", "Usually, yes. If a piece was assembled in the basement, we can take it apart to get it out."],
    ["Do I need to sort anything first?", "No. Just show us what stays and we’ll take everything else."],
-   ["What can’t you take?", "We don’t take paint, chemicals or other hazardous waste."]
+   ["What can’t you take?", "We don’t take paint, chemicals or other hazardous waste. Hoarder, animal-waste, mold and other hazardous cleanouts cost extra, quoted per job once we see photos."]
   ]
  },
  "move-out-cleanout": {
@@ -56,7 +56,7 @@
    ["Can you come before the new tenant moves in?", "Yes. Tell us your deadline. Same-day and next-day pickups are often available."],
    ["Does anyone need to be there?", "Not necessarily. We can work from a lockbox or door code and send photos when the unit is clear."],
    ["Do you clean the unit too?", "We sweep up after hauling, but we’re not a cleaning service. We get the stuff out so your cleaners can get in."],
-   ["What can’t you take?", "We don’t take paint, chemicals or other hazardous waste."]
+   ["What can’t you take?", "We don’t take paint, chemicals or other hazardous waste. Hoarder, animal-waste, mold and other hazardous cleanouts cost extra, quoted per job once we see photos."]
   ]
  },
  "mattress-removal": {
@@ -116,7 +116,7 @@
    ["Do you provide a receipt or invoice?", "Yes. You get a receipt for every job."],
    ["Do you take office electronics?", "Yes. Monitors, computers and other electronics carry a small disposal fee, which is included in your quote."],
    ["Can you clear a back lot or loading area?", "Yes. We haul pallets, broken furniture, fixtures and general debris, then sweep up."],
-   ["What can’t you take?", "We don’t take paint, chemicals or other hazardous waste."]
+   ["What can’t you take?", "We don’t take paint, chemicals or other hazardous waste. Hoarder, animal-waste, mold and other hazardous cleanouts cost extra, quoted per job once we see photos."]
   ]
  }
 }
