@@ -116,11 +116,11 @@ def rev_card(r):
             f'<div class="who">{av}<div>{esc(r["name"])}<small>Google review</small></div></div></div>')
 
 
-TIERS = [(0.2, "Minimum", "up to ~3 cu yd", "A few items: a couch, a mattress set and an appliance", "$199"),
+TIERS = [(0.2, "Minimum", "up to ~3 cu yd", "1–2 big items, like a couch or a mattress set", "$199"),
          (0.25, "1/4 load", "~4 cu yd", "A few pieces of furniture or a small pile", "$259"),
-         (0.5, "1/2 load", "~7.5 cu yd", "A room’s worth or a small garage", "$399"),
-         (0.75, "3/4 load", "~11 cu yd", "A big garage or basement", "$539"),
-         (1.0, "Full load", "~15 cu yd", "Whole-house or estate cleanouts", "$699")]
+         (0.5, "1/2 load", "~7.5 cu yd", "A room’s worth or a light garage cleanout", "$399"),
+         (0.75, "3/4 load", "~11 cu yd", "A basement or a half-full garage", "$539"),
+         (1.0, "Full load", "~15 cu yd", "A packed 1-car garage. Packed 2-car garages and whole houses usually take 2+ loads", "$699")]
 TIER_GUIDE = "As a guide: about $259 for a quarter load, $399 for a half, $539 for three-quarters and $699 for a full 15-yard load. Past a full load, each extra cubic yard is around $40."
 # 🚚 TRAVEL ZONES (11-20, his call): route miles from _build/route_miles.json (OSRM road routes U-Haul Lakeville → town → Recycle
 # Minnesota → U-Haul). Fee = cost at $1.40/mi (U-Haul $1.09 + gas) + paid drive time, waived as the load grows.
