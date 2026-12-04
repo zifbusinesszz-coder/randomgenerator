@@ -22,7 +22,7 @@ SERVICES = [  # slug, card title, card text, icon path
      '<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 9h14M9 5v1M9 12v3"/>'),
     ("garage-cleanout", "Garage cleanouts", "Years of stuff gone in an afternoon. Floor swept when we leave.",
      '<path d="M3 21V9l9-6 9 6v12M7 21v-8h10v8M7 17h10"/>'),
-    ("yard-waste-removal", "Yard waste", "Branches, brush, old landscaping, playsets and trampolines.",
+    ("yard-waste-removal", "Yard waste", "Paused for winter, back in spring.",
      '<path d="M11 20A7 7 0 0 1 4 13c0-6 7-10 16-10-1 9-5 16-9 17zM4 21c4-4 7-7 10-11"/>'),
     ("construction-debris-removal", "Construction debris", "Drywall, lumber, flooring, tile and remodel leftovers.",
      '<path d="M2 20h20M5 20V10l7-6 7 6v10M9 20v-5h6v5"/>'),
@@ -200,7 +200,7 @@ def seo(slug, p):
 OLD_SHORT = {"furniture-removal": "Furniture Removal", "appliance-removal": "Appliance Removal", "garage-cleanout": "Garage Cleanout",
              "yard-waste-removal": "Yard Waste Removal", "construction-debris-removal": "Construction Debris Removal"}
 SVC_DESC = {"furniture-removal": "Couches, mattresses, dressers & more.", "appliance-removal": "Fridges, washers, dryers & more.",
-            "garage-cleanout": "Whole garages cleared, floor swept.", "yard-waste-removal": "Brush, branches, playsets & trampolines.",
+            "garage-cleanout": "Whole garages cleared, floor swept.", "yard-waste-removal": "Paused for winter, back in spring.",
             "construction-debris-removal": "Drywall, lumber, flooring & tile.", "estate-cleanout": "Whole homes cleared, usable items donated.",
             "basement-cleanout": "We carry it all up the stairs.", "move-out-cleanout": "Rental turnovers & leftover stuff.",
             "mattress-removal": "Mattresses, box springs & frames.", "hot-tub-removal": "Cut up, hauled off, cleaned up.",
@@ -514,7 +514,7 @@ def fix_faq(slug, p, city=None):
             a = re.sub(r"\s*Call or text( us)?( \(507\) 298-1179)? for a (fast|quick) estimate\.?", "", a).strip()
             a = f"{a} {TIER_GUIDE} {FEE_NOTE} {HEAVY} {HAZ_CLEAN}"
         elif q.startswith("What items do you take"):
-            a = f"Almost everything: furniture, appliances, mattresses, electronics, construction debris, yard waste, garage contents and general clutter. {NO_HAZ} {HAZ_CLEAN}"
+            a = f"Almost everything: furniture, appliances, mattresses, electronics, construction debris, yard waste (spring to mid-November), garage contents and general clutter. {NO_HAZ} {HAZ_CLEAN}"
         a = a.replace("appliances, paint cans, scrap wood", "appliances, scrap wood")
         out.append((q, a))
     return out
@@ -551,7 +551,7 @@ POPULAR = [("garage-cleanout", "Garage cleanouts", "Clear the garage in an after
            ("estate-cleanout", "Estate cleanouts", "Whole homes, handled with care"), ("basement-cleanout", "Basement cleanouts", "We carry it up the stairs"),
            ("appliance-removal", "Appliance removal", "Fridges, washers and dryers"), ("move-out-cleanout", "Move-out cleanouts", "Rentals ready to turn over"),
            ("mattress-removal", "Mattress removal", "From any room, any floor"), ("hot-tub-removal", "Hot tub removal", "Cut up and hauled off"),
-           ("yard-waste-removal", "Yard waste removal", "Brush, playsets, trampolines"), ("construction-debris-removal", "Construction debris", "Remodel leftovers gone"),
+           ("yard-waste-removal", "Yard waste removal", "Paused for winter, back in spring"), ("construction-debris-removal", "Construction debris", "Remodel leftovers gone"),
            ("commercial-junk-removal", "Office &amp; commercial", "Offices, retail and back lots")]
 
 
