@@ -43,7 +43,7 @@ SVC = {
         "Old furniture", "Tools &amp; workbenches", "Lawn mowers &amp; snowblowers", "Bikes &amp; sporting goods",
         "Boxes &amp; storage bins", "Shelving &amp; cabinets", "Old appliances*", "Scrap wood &amp; metal",
         "Tires*", "Holiday decor &amp; toys"]),
-    "yard-waste-removal": dict(name="Yard waste removal", pair="yard", heavy="Heavy loads like dirt, rock and concrete can carry a weight surcharge.", items=[
+    "yard-waste-removal": dict(name="Yard waste removal", pair="yard", season="Heads up: we stop taking yard waste in mid-November due to winter conditions and start again in spring.", heavy="Heavy loads like dirt, rock and concrete can carry a weight surcharge.", items=[
         "Branches &amp; brush", "Leaves &amp; yard bags", "Shrubs &amp; old landscaping", "Fencing &amp; lumber",
         "Playsets &amp; swing sets", "Trampolines", "Firewood &amp; logs", "Landscape timbers &amp; edging"]),
     "construction-debris-removal": dict(name="Construction debris removal", pair="lot", heavy="Heavy loads like concrete, brick and tile can carry a weight surcharge.", items=[
@@ -664,13 +664,14 @@ def build_service(slug, p):
   <div class="wrap about">
     <div class="reveal"><span class="eyebrow">{s["name"]}</span><h2 style="margin-top:12px">{esc(intro["h2"])}</h2>{paras}</div>
     <div class="local-card reveal"><h3>What we take</h3>
-      <ul class="take">{items}</ul>
+      {f'<p class="take-note"><b>{s["season"]}</b></p>' if s.get("season") else ""}<ul class="take">{items}</ul>
       <p class="take-note">{"<sup>*</sup>Extra disposal fee, included in your quote. " if has_fee else ""}{NO_HAZ} {HAZ_CLEAN}</p>
       <a class="btn btn-green" href="#quote">Get a free quote</a></div>
   </div>
 </section>'''
     h1 = esc(p["h1"].rstrip(".")) + ".<br><em>Gone today.</em>"
     lede = f"{s['name']} across Farmington, Lakeville, Apple Valley and the south metro. We do all the lifting, usually the same day. Text a photo, get a price."
+    if s.get("season"): lede += " " + s["season"].replace("Heads up: we", "We")
     return (head(p, slug) + topbar() + hero(f"{s['name']} · South Metro MN", h1, lede, s["pair"]) + STRIP + take
             + work([s["pair"]] + [x for x in ("garage", "curb", "lot", "yard") if x != s["pair"]][:1]) + pricing(s.get("heavy", ""))
             + STEPS + reviews(slug)
