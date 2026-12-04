@@ -147,7 +147,8 @@ def travel_line(slug, city):
             f"and {full}.")
 
 
-FEE_NOTE = "Items with extra dump fees (couches, mattresses, Freon appliances, tires, TVs) add to the total, and you always get the full price before we start."
+ADDON = "Most extra-fee items (mattresses, box springs, couches, Freon appliances, tires, TVs) are a $50–$70 add-on each on top of the load price."
+FEE_NOTE = ADDON + " You always get the full price before we start."
 NO_HAZ = "We don’t take paint, chemicals or other hazardous waste."
 HEAVY = "Heavy materials like concrete, brick, dirt, rock, shingles and tile are priced by weight, not truck space, so they’re quoted per job."
 HAZ_CLEAN = "Hoarder, animal-waste, mold and other hazardous cleanouts cost extra, quoted per job once we see photos."
@@ -341,14 +342,23 @@ def pricing(extra=""):
     TRAVEL_HTML = _travel_html()
     cards = "".join(f'<div class="tier reveal">{truck(f)}<div class="tier-name">{n}</div><div class="tier-yd">{yd}</div><p>{ex}</p><div class="tier-price"><small>from*</small>{pr}</div></div>'
                     for f, n, yd, ex, pr in TIERS)
-    extra_html = f" {extra}" if extra else ""
     return f'''
 <section class="sec sec-sand" id="pricing">
   <div class="wrap">
     <div class="sec-head center reveal"><span class="eyebrow">Simple pricing</span><h2>Pay only for the space your stuff takes</h2>
       <p class="lede center">Loading, haul-away and disposal are all included. Text a photo and we’ll tell you exactly where you land before we come out.</p></div>
     <div class="tiers">{cards}</div>
-    <p class="tier-note reveal"><b>Prices are starting points.</b> Your total can be higher if your load includes items the dump charges extra for: couches and sectionals, mattresses and box springs, appliances with Freon (fridges, freezers, AC units), tires, and TVs and electronics.{extra_html} {HEAVY} {HAZ_CLEAN} We’ll always give you the full price before we start. {NO_HAZ}</p>
+    <div class="addons reveal">
+      <div class="addons-head"><h3>*What can add to the price</h3><p>Load prices are starting points. You always get the full price before we start.</p></div>
+      <div class="addon-grid">
+        <div class="addon addon-main"><div class="addon-top"><span class="addon-name">Extra-fee items</span><span class="addon-price">+$50–$70<small> each</small></span></div>
+          <p>The dump charges extra for these, so most are a $50–$70 add-on each on top of your load price.</p>
+          <ul class="chips"><li>Mattresses</li><li>Box springs</li><li>Couches &amp; sectionals</li><li>Fridges &amp; freezers</li><li>AC units</li><li>Tires</li><li>TVs &amp; electronics</li></ul></div>
+        <div class="addon"><div class="addon-top"><span class="addon-name">Heavy materials</span><span class="addon-tag">By weight</span></div><p>Concrete, brick, dirt, rock, shingles and tile are priced by weight, not truck space, so they’re quoted per job.</p></div>
+        <div class="addon"><div class="addon-top"><span class="addon-name">Hazardous cleanouts</span><span class="addon-tag">Quoted per job</span></div><p>Hoarder, animal-waste, mold and other hazardous cleanouts cost extra. We quote once we see photos.</p></div>
+        <div class="addon addon-no"><div class="addon-top"><span class="addon-name">We don’t take</span></div><p>Paint, chemicals or other hazardous waste.</p></div>
+      </div>
+    </div>
     {TRAVEL_HTML}
     <div class="tier-foot reveal">
       <ul><li>{CHECK}Price set before we start, no surprises</li><li>{CHECK}Bigger than a full load? Around $40 per extra cubic yard</li></ul>
@@ -665,7 +675,7 @@ def build_service(slug, p):
     <div class="reveal"><span class="eyebrow">{s["name"]}</span><h2 style="margin-top:12px">{esc(intro["h2"])}</h2>{paras}</div>
     <div class="local-card reveal"><h3>What we take</h3>
       {f'<p class="take-note"><b>{s["season"]}</b></p>' if s.get("season") else ""}<ul class="take">{items}</ul>
-      <p class="take-note">{"<sup>*</sup>Extra disposal fee, included in your quote. " if has_fee else ""}{NO_HAZ} {HAZ_CLEAN}</p>
+      <p class="take-note">{"<sup>*</sup>Extra disposal fee, usually a $50–$70 add-on each, included in your quote. " if has_fee else ""}{NO_HAZ} {HAZ_CLEAN}</p>
       <a class="btn btn-green" href="#quote">Get a free quote</a></div>
   </div>
 </section>'''
