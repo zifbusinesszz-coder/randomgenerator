@@ -754,7 +754,11 @@ def build_home(p):
     faq_items = [(html.unescape(re.sub(r"<[^>]+>", "", q)), html.unescape(re.sub(r"<[^>]+>", "", a)))
                  for q, a in re.findall(r"<details><summary>(.*?)</summary><p>(.*?)</p></details>", body, re.S)]
     p["faq_final"] = faq_items
-    return head(p, "index") + body
+    hero_css = re.sub(r"/\*.*?\*/", "", open(os.path.join(ROOT, "_build", "home-hero.css")).read(), flags=re.S)   # homepage-only hero styles, inlined
+    hero_css = re.sub(r"\s*\n\s*", "", hero_css)
+    hero_head = ('<link rel="preload" href="/fonts/playfair-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>\n'
+                 f'<style>{hero_css}</style>\n</head>')
+    return head(p, "index").replace("</head>", hero_head, 1) + body
 
 
 PARTNER_FAQ = [
@@ -888,7 +892,8 @@ def main():
             continue
         out = out.replace("FOOT_SVC_SLOT", FOOT_SVC)
         for a, b in (("5.0 on Google", f"{RATING} on Google"), ("<b>5.0 stars</b>", f"<b>{RATING} stars</b>"), ("13 Google reviews", f"{NREV} Google reviews"),
-                     ("13 reviews on Google", f"{NREV} reviews on Google"), ('<div class="rev-score"><b>5.0</b>', f'<div class="rev-score"><b>{RATING}</b>')):
+                     ("13 reviews on Google", f"{NREV} reviews on Google"), ('<div class="rev-score"><b>5.0</b>', f'<div class="rev-score"><b>{RATING}</b>'),
+                     ("[[RATING]]", RATING), ("[[NREV]]", NREV)):
             out = out.replace(a, b)
         out = out.replace('<svg viewBox="0 0 24 24"', '<svg width="24" height="24" viewBox="0 0 24 24"')        # intrinsic size: never huge, even without CSS
         out = out.replace('<svg class="truck" viewBox="0 0 124 66"', '<svg class="truck" width="150" height="80" viewBox="0 0 124 66"')
