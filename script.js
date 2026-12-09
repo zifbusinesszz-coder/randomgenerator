@@ -289,7 +289,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 /* ── 11-20: ad tracking. Fill in the IDs (Google Ads "AW-…" + its conversion label, Meta Pixel id) and every page
    reports calls, texts and quote-form leads. Empty = nothing loads. ── */
-var WW_TRACK = { googleAds: '', googleLeadLabel: '', googleCallLabel: '', metaPixel: '' };
+var WW_TRACK = { googleAds: '', googleLeadLabel: '', googleCallLabel: '', metaPixel: '1159614763457485' };   // Meta Pixel "Woods Waste website" (ad account 1189668392634837), made 2026-12-08
 function wwTrack(kind) {
   try {
     if (window.gtag && WW_TRACK.googleAds) {
