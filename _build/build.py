@@ -7,6 +7,7 @@ import json, os, re, html, hashlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 C = json.load(open(os.path.join(ROOT, "_build", "content.json")))
 CSS_V = hashlib.md5(open(os.path.join(ROOT, "site.css"), "rb").read()).hexdigest()[:10]   # changes whenever site.css does → no stale styles
+JS_V = hashlib.md5(open(os.path.join(ROOT, "script.js"), "rb").read()).hexdigest()[:10]   # same for script.js
 PHONE, TEL, SMS = "(507) 298-1179", "tel:5072981179", "sms:+15072981179"
 GOOGLE = "https://share.google/2VDupAN3BZz3mM9Ml"
 esc = lambda s: html.escape(str(s), quote=True)
@@ -70,6 +71,17 @@ PAIRS = {
     "lot": ("lot", "Business back-lot cleanup", "Commercial", "Pallets, a cabinet and tabletops behind a business", "The same back lot, cleared"),
     "yard": ("yard", "Yard &amp; trampoline removal", "Residential", "Bookshelves, a play table and a trampoline on a lawn", "The same yard, cleared"),
 }
+# 💸 OFFER shown in the page-top of the homepage, town and service pages (from the Dec 2026 Meta ads). Set to "" to take it off everywhere.
+OFFER = "<b>$25 off</b> your first haul of a half load or more."
+HOME_TOWNS = "Farmington, Lakeville, Apple Valley, Burnsville, Rosemount, Elko New Market and Credit River"   # travel zone 0 ("Home area")
+# page-top icons: Lucide (ISC)
+I_PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>'
+I_ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>'
+I_PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg>'
+I_STAR = '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></svg>'
+BAND_PRICE = ("From $199", "Upfront load pricing. A full load is $699.")
+BAND_SAME = ("Same-day pickup", "Often available when you reach us in the morning.")
+BAND_TRAVEL = ("Free travel", HOME_TOWNS + ".")
 RATING, NREV = "4.8", "17"          # Google, 2026-11-20 (Places API). Update both when the profile changes.
 OLD_REVIEWS = [
     ("KH", "Kjerstin Hedstrom", "Responsive and timely! All my junk was gone less than 24 hours after contacting them. Great job!"),
@@ -225,8 +237,9 @@ def head(p, slug):
     for d in lds:
         if isinstance(d, dict) and isinstance(d.get("aggregateRating"), dict):
             d["aggregateRating"].update(ratingValue=RATING, reviewCount=NREV)
-    lds.append({"@context": "https://schema.org", "@type": "FAQPage",
-                "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in p["faq_final"]]})
+    if p.get("faq_final"):
+        lds.append({"@context": "https://schema.org", "@type": "FAQPage",
+                    "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in p["faq_final"]]})
     ld = "\n".join(f'<script type="application/ld+json">{json.dumps(d, ensure_ascii=False)}</script>' for d in lds)
     return f'''<!doctype html>
 <html lang="en">
@@ -236,8 +249,8 @@ def head(p, slug):
 <title>{esc(p["title"])}</title>
 {metas}
 <link rel="icon" href="/favicon.ico">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/playfair-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css?v={CSS_V}">
 {ld}
 </head>
@@ -260,34 +273,59 @@ def topbar(local=True):
 <main id="top">'''
 
 
-def hero(eyebrow, h1_html, lede, pair="yard"):
-    k = PAIRS[pair][0]
+TEAM_PHOTO = '''<figure class="hx-photo">
+      <picture>
+        <source type="image/webp" srcset="/img/team-hero.webp">
+        <img src="/img/team-hero.jpg" width="1195" height="625" alt="Griffin and Gavin, the brothers who own Wood’s Waste, in Wood’s Waste shirts" fetchpriority="high">
+      </picture>
+    </figure>'''
+
+
+def hero(kicker, h1_html, lede, pair=None, band=None, offer=None):
+    """Page top: kicker, Playfair headline, the brothers' photo (or a before/after pair) sitting on a black band."""
+    offer = OFFER if offer is None else offer
+    band = band or [BAND_PRICE, BAND_SAME, BAND_TRAVEL]
+    if pair:
+        k = PAIRS[pair][0]
+        photo = f'''<figure class="hx-photo hx-pair" aria-label="A real job: before and after">
+      <div><img src="/img/jobs/{k}-before.jpg" alt="{PAIRS[pair][3]}" fetchpriority="high"><span class="hx-tag">Before</span></div>
+      <div><img src="/img/jobs/{k}-after.jpg" alt="{PAIRS[pair][4]}"><span class="hx-tag">After</span></div>
+    </figure>'''
+    else:
+        photo = TEAM_PHOTO
+    items = "".join(f"<div><b>{t}</b><span>{d}</span></div>" for t, d in band)
     return f'''
-<section class="hero">
-  <div class="wrap">
-    <div>
-      <span class="eyebrow">{eyebrow}</span>
-      <h1>{h1_html}</h1>
-      <p class="lede">{lede}</p>
-      <div class="hero-ctas"><a class="btn btn-green" href="#quote">Get a free quote {ARROW}</a><a class="btn btn-line sms-link" href="{SMS}">{BUBBLE}Text a photo</a></div>
-      <div class="trust"><span><span class="stars">★★★★★</span> 5.0 on Google</span><span>{CHECK.replace('2.6','2.4')}Same-day available</span><span>{CHECK.replace('2.6','2.4')}Owner-operated</span></div>
+<section class="hx{' hx--pair' if pair else ''}" aria-labelledby="hx-title">
+  <div class="wrap hx-grid">
+    <div class="hx-head">
+      <p class="hx-kicker">{I_PIN}{kicker}</p>
+      <h1 id="hx-title">{h1_html}</h1>
     </div>
-    <div class="hero-photos" aria-label="A real job: before and after">
-      <figure class="ph-a"><img src="/img/jobs/{k}-before.jpg" alt="{PAIRS[pair][3]}" fetchpriority="high"><span class="tag">Before</span></figure>
-      <figure class="ph-b"><img src="/img/jobs/{k}-after.jpg" alt="{PAIRS[pair][4]}"><span class="tag after">After</span></figure>
-      <div class="price-badge"><small>Starting at</small><b>$199</b><small>no hidden fees</small></div>
+    {photo}
+    <div class="hx-act">
+      <p class="hx-sub">{lede}</p>
+      {f'<p class="hx-offer">{offer}</p>' if offer else ''}
+      <div class="hx-ctas">
+        <a class="btn btn-green" href="#quote">Get a free quote {I_ARROW}</a>
+        <a class="btn hx-call" href="{TEL}">{I_PHONE}{PHONE}</a>
+      </div>
+      <a class="hx-rate" href="#reviews">{I_STAR}<span><b>[[RATING]]</b> on Google · [[NREV]] reviews</span></a>
     </div>
   </div>
+</section>
+
+<section class="hx-band" aria-label="Pricing, scheduling and travel">
+  <div class="wrap">{items}</div>
 </section>'''
 
 
-STRIP = '''
-<section class="strip"><div class="wrap">
-  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><p><b>Same-day</b><span>pickup available</span></p></div>
-  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><p><b>5.0 stars</b><span>13 Google reviews</span></p></div>
-  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19h10M12 5v14M5 9l7-6 7 6"/></svg><p><b>We do the lifting</b><span>any room, any floor</span></p></div>
-  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/></svg><p><b>Donate &amp; recycle</b><span>whatever we can</span></p></div>
-</div></section>'''
+def travel_item(slug, city):
+    """Band item for a town page: its travel fee, straight from ZONES."""
+    i = zone_of(slug); z = ZONES[i]
+    if i == 0:
+        return ("Free travel", f"{city} is in our home area, so there’s no travel fee on any job.")
+    full = "free on a full load" if not z[5] else f"${z[5]} on a full load"
+    return (f"Travel to {city}", f"${z[2]} on small jobs, ${z[3]} on a half load, ${z[4]} on a three-quarter load, {full}.")
 
 
 def services(title, lede, skip=None):
@@ -334,8 +372,9 @@ def _travel_html():
         f'<tr><th><span class="zdot" style="background:{ZONE_COLORS[i]}"></span>{z[0]}<small>{", ".join(n for _, n in towns.get(i, []))}</small></th>'
         + ("".join("<td>Free</td>" for _ in range(4)) if i == 0 else f"<td>${z[2]}</td><td>${z[3]}</td><td>${z[4]}</td><td>{'Free' if not z[5] else '$' + str(z[5])}</td>") + "</tr>"
         for i, z in enumerate(ZONES))
-    return f'''<div class="travel reveal" id="travel"><div class="travel-head"><h3>Travel fees</h3><p>Our truck and the dump are in Lakeville. The farther out, the more drive time. Bigger loads get a lower travel fee. <a href="/#zone-map">See the zone map →</a></p></div>
-      <div class="travel-scroll"><table><thead><tr><th>Where</th><th>Small job</th><th>½ load</th><th>¾ load</th><th>Full load</th></tr></thead><tbody>{rows}</tbody></table></div></div>'''
+    return f'''<details class="travel reveal" id="travel"><summary><div class="travel-head"><h3>Travel fees</h3><p>Free in our home area: {HOME_TOWNS}. Farther out there’s a fee for drive time, and it gets smaller as the load gets bigger. Tap to see every town.</p></div></summary>
+      <div class="travel-scroll"><table><thead><tr><th>Where</th><th>Small job</th><th>½ load</th><th>¾ load</th><th>Full load</th></tr></thead><tbody>{rows}</tbody></table></div>
+      <p class="take-note" style="margin-top:12px">Our truck and the dump are in Lakeville. <a href="/#zone-map">See the zone map →</a></p></details>'''
 
 
 def pricing(extra=""):
@@ -426,7 +465,12 @@ ALL_AREAS.sort(key=lambda a: ROUTES.get(a[0], {}).get("miles", 999))      # near
 
 
 def areas(title, lede, chips):
-    a = "".join('<a%s href="/%s">%s</a>' % (' class="core"' if zone_of(s) == 0 else "", s, n) for s, n, core in chips)
+    chip = lambda s, n: '<a%s href="/%s">%s</a>' % (' class="core"' if zone_of(s) == 0 else "", s, n)
+    home = [c for c in chips if zone_of(c[0]) == 0]; rest = [c for c in chips if zone_of(c[0]) != 0]
+    a = "".join(chip(s, n) for s, n, _ in home)
+    if rest:
+        a += (f'<details class="areas-more"><summary>See all {len(chips)} towns</summary>'
+              f'<div class="areas">{"".join(chip(s, n) for s, n, _ in rest)}</div></details>')
     return f'''
 <section class="sec" id="areas">
   <div class="wrap">
@@ -448,7 +492,7 @@ def quote(where=""):
       <div class="alt"><b>Faster by text?</b><p>Snap a few photos and send them straight to Griffin.</p>
         <div class="row"><a class="btn btn-green sms-link" href="{SMS}">Text {PHONE}</a><a class="btn btn-line" href="{TEL}">Call</a></div></div>
     </div>
-    <div class="form-card reveal">
+    <div class="form-card reveal" id="form">
       <form id="bookingForm" class="quote-form">
         <div class="row2">
           <div class="field"><label for="bName">Full name</label><input class="input" type="text" id="bName" required autocomplete="name" placeholder="Jane Smith"></div>
@@ -498,10 +542,10 @@ FOOT = f'''
       <div><h4>Top areas</h4><a href="/farmington">Farmington</a><a href="/lakeville">Lakeville</a><a href="/apple-valley">Apple Valley</a><a href="/burnsville">Burnsville</a><a href="/#areas">All areas</a></div>
       <div><h4>Contact</h4><a href="{TEL}">{PHONE}</a><a class="sms-link" href="{SMS}">Text us a photo</a><a href="#quote">Free quote form</a><a href="{GOOGLE}" target="_blank" rel="noopener">Google reviews</a></div>
     </div>
-    <div class="foot-bottom"><span>© <span id="year">2026</span> Wood’s Waste · Farmington, MN</span><span><a href="/realtors" style="color:inherit">For realtors &amp; property managers</a> · <a href="/pro" style="color:inherit">For junk-removal operators</a></span></div>
+    <div class="foot-bottom"><span>© <span id="year">2026</span> Wood’s Waste · Farmington, MN</span><span><a href="/realtors" style="color:inherit">For realtors &amp; property managers</a> · <a href="/pro" style="color:inherit">For junk-removal operators</a> · <a href="/privacy" style="color:inherit">Privacy</a></span></div>
   </div>
 </footer>
-<script src="/script.js"></script>
+<script src="/script.js?v={JS_V}"></script>
 <script>
   (function () {{
     var ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
@@ -623,8 +667,9 @@ def build_city(slug, p):
   </div>
 </section>'''
     h1 = f"Junk removal in {esc(city)}, MN.<br><em>Gone today.</em>"
-    lede = f"Local, owner-run junk removal for {esc(city)}. Furniture, appliances, garages and full cleanouts, usually the same day. We do all the lifting. Text a photo, get a price."
-    return (head(p, slug) + topbar() + hero(f"Serving {esc(city)} · Same-day", h1, lede, "yard") + STRIP + local
+    lede = f"Local, owner-run junk removal for {esc(city)}. Furniture, appliances, garages and full cleanouts. We do all the lifting."
+    band_ = [BAND_PRICE, BAND_SAME, travel_item(slug, esc(city))]
+    return (head(p, slug) + topbar() + hero(f"Junk removal · {esc(city)}, MN", h1, lede, band=band_) + local
             + pop_sec
             + work(["garage", "curb"]) + pricing() + STEPS + reviews(slug)
             + faq(f"Junk removal in {esc(city)}: common questions", p["faq_final"]) + near_html + quote(f" in {esc(city)}")
@@ -679,10 +724,10 @@ def build_service(slug, p):
       <a class="btn btn-green" href="#quote">Get a free quote</a></div>
   </div>
 </section>'''
-    h1 = esc(p["h1"].rstrip(".")) + ".<br><em>Gone today.</em>"
-    lede = f"{s['name']} across Farmington, Lakeville, Apple Valley and the south metro. We do all the lifting, usually the same day. Text a photo, get a price."
+    h1 = esc(p["h1"].rstrip(".")) + (".<br><em>Back in spring.</em>" if s.get("season") else ".<br><em>Gone today.</em>")
+    lede = f"{s['name']} across Farmington, Lakeville, Apple Valley and the south metro. We do all the lifting, usually the same day."
     if s.get("season"): lede += " " + s["season"].replace("Heads up: we", "We")
-    return (head(p, slug) + topbar() + hero(f"{s['name']} · South Metro MN", h1, lede, s["pair"]) + STRIP + take
+    return (head(p, slug) + topbar() + hero(f"{s['name']} · South Metro MN", h1, lede, s["pair"], offer="" if s.get("season") else None) + take
             + work([s["pair"]] + [x for x in ("garage", "curb", "lot", "yard") if x != s["pair"]][:1]) + pricing(s.get("heavy", ""))
             + STEPS + reviews(slug)
             + faq(f"{s['name']}: common questions", p["faq_final"])
@@ -740,7 +785,7 @@ def build_home(p):
     body = src[src.index("<body>") + len("<body>"):]
     body = body.replace('="../', '="/').replace("href=\"../", "href=\"/")
     body = re.sub(r'href="/([a-z-]+)\.html"', r'href="/\1"', body)
-    body = body.replace('<span>Same-day junk removal · (507) 298-1179</span>', '<span><a href="/realtors" style="color:inherit">For realtors &amp; property managers</a> · <a href="/pro" style="color:inherit">For junk-removal operators</a></span>')
+    body = body.replace('<span>Same-day junk removal · (507) 298-1179</span>', '<span><a href="/realtors" style="color:inherit">For realtors &amp; property managers</a> · <a href="/pro" style="color:inherit">For junk-removal operators</a> · <a href="/privacy" style="color:inherit">Privacy</a></span>')
     body = body.replace('<a class="svc reveal" href="#quote">', '<a class="svc reveal" href="/estate-cleanout">').replace('<span class="more">Get a quote →</span>', '<span class="more">Learn more →</span>')
     more = "".join(f'<a href="/{k}">{n}</a>' for k, n, _, _ in MORE_SERVICES if k != "estate-cleanout")
     body = body.replace('</div>\n  </div>\n</section>\n\n<section class="sec sec-sand" id="work">',
@@ -754,11 +799,63 @@ def build_home(p):
     faq_items = [(html.unescape(re.sub(r"<[^>]+>", "", q)), html.unescape(re.sub(r"<[^>]+>", "", a)))
                  for q, a in re.findall(r"<details><summary>(.*?)</summary><p>(.*?)</p></details>", body, re.S)]
     p["faq_final"] = faq_items
-    hero_css = re.sub(r"/\*.*?\*/", "", open(os.path.join(ROOT, "_build", "home-hero.css")).read(), flags=re.S)   # homepage-only hero styles, inlined
-    hero_css = re.sub(r"\s*\n\s*", "", hero_css)
-    hero_head = ('<link rel="preload" href="/fonts/playfair-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>\n'
-                 f'<style>{hero_css}</style>\n</head>')
-    return head(p, "index").replace("</head>", hero_head, 1) + body
+    body = body.replace("[[OFFER_P]]", f'<p class="hx-offer">{OFFER}</p>' if OFFER else "")
+    # structured data: no breadcrumb on the homepage (it pointed at sections that don't exist), no site search (there isn't one)
+    p["ld"] = [d for d in p["ld"] if not (isinstance(d, dict) and d.get("@type") == "BreadcrumbList")]
+    for d in p["ld"]:
+        if isinstance(d, dict) and d.get("@type") == "WebSite":
+            d.pop("potentialAction", None)
+    lb["description"] = ("Owner-operated junk removal out of Farmington, MN, serving the Twin Cities south metro: furniture, appliances, "
+                         "garage, basement and estate cleanouts, and construction debris. Load pricing from $199.")
+    return head(p, "index") + body
+
+
+def build_privacy():
+    """Plain-language privacy page (the quote form, calls/texts, Meta lead forms, ad tools)."""
+    p = {"title": "Privacy Policy | Wood’s Waste", "ld": [], "faq_final": [], "metas": [
+        '<meta name="description" content="How Wood’s Waste handles the information you send when you ask for a junk removal quote.">',
+        '<link rel="canonical" href="https://woodswastemn.com/privacy">',
+        '<meta property="og:title" content="Privacy Policy | Wood’s Waste">', '<meta name="theme-color" content="#ffffff">']}
+    body = f'''
+<section class="sec">
+  <div class="wrap legal">
+    <span class="eyebrow">Wood’s Waste · Farmington, MN</span>
+    <h1>Privacy policy</h1>
+    <p class="updated">Last updated December 8, 2026</p>
+    <p>Wood’s Waste is a junk removal business run by Griffin and Gavin out of Farmington, Minnesota. This page explains what information we collect when you ask us for a quote, how we use it, and the choices you have.</p>
+
+    <h2>What we collect</h2>
+    <ul>
+      <li><b>Quote form on this website:</b> your name, phone number, address, what needs to be removed, when you want it done, and any photos you choose to add.</li>
+      <li><b>Calls and texts:</b> your phone number and whatever you send us, like photos of the job.</li>
+      <li><b>Facebook and Instagram lead forms:</b> the details you enter in the form, such as your name, phone number, town and the size of the job. Meta passes these to us.</li>
+      <li><b>Basic website data:</b> like any website, the services that deliver this site (our host, GitHub Pages, and the map on our home page, which loads from OpenStreetMap and Cloudflare) can see your IP address and browser type when you visit.</li>
+    </ul>
+
+    <h2>How we use it</h2>
+    <p>We use your information to give you a price, schedule and do the job, call or text you about it, and send a receipt. We don’t sell or rent your information to anyone.</p>
+
+    <h2>Who we share it with</h2>
+    <p>Only the services we use to run the business: Google (quote form submissions are sent to our Google account), Meta (for Facebook and Instagram lead forms), and our phone carrier. We also share information if the law requires it.</p>
+
+    <h2>Advertising tools</h2>
+    <p>We may use advertising tools from Meta and Google, such as the Meta Pixel, to measure which ads lead to calls, texts and quote requests, and to show our ads to people who have visited this site. These tools can use cookies. You can control ad personalization in your Facebook, Instagram and Google ad settings, and you can block or delete cookies in your browser.</p>
+
+    <h2>How long we keep it</h2>
+    <p>We keep quote and job details for as long as we need them to do the work, keep business and tax records, and answer questions about past jobs.</p>
+
+    <h2>Your choices</h2>
+    <p>You can ask us to show you, correct or delete the information we have about you. Call or text <a href="{TEL}">{PHONE}</a> or email <a href="mailto:woodswastemn@gmail.com">woodswastemn@gmail.com</a>.</p>
+
+    <h2>Children</h2>
+    <p>Our services are for adults. We don’t knowingly collect information from children under 13.</p>
+
+    <h2>Changes</h2>
+    <p>If we change this policy, we’ll update this page and the date at the top.</p>
+  </div>
+</section>
+</main>'''
+    return head(p, "privacy") + topbar() + body + FOOT
 
 
 PARTNER_FAQ = [
@@ -825,7 +922,7 @@ def build_partner(slug, p):
 </section>'''
     h1 = "Your listings and turnovers,<br><em>cleared fast.</em>"
     lede = "Junk removal partner for south metro realtors and property managers. Whole-house cleanouts, move-out leftovers and rental turnovers, with priority scheduling and before/after photos."
-    return (head(p, slug) + topbar() + hero("For realtors &amp; property managers", h1, lede, "curb") + STRIP + offers
+    return (head(p, slug) + topbar() + hero("For realtors &amp; property managers", h1, lede, "curb", offer="<b>10% off</b> whole-house cleanouts for agents’ clients, and first unit cleanouts for property managers.") + offers
             + work(["curb", "lot"]) + steps + pricing() + reviews(slug)
             + faq("Questions from agents and property managers", p["faq_final"]) + quote() + band("Text a few photos of the listing or unit and get a price today.") + FOOT)
 
@@ -859,7 +956,7 @@ def sitemap(slugs):
     import datetime
     today = datetime.date.today().isoformat()
     def pri(s):
-        return "1.0" if s == "index" else ("0.9" if C[s]["kind"] in ("service", "partner") else "0.8")
+        return "1.0" if s == "index" else ("0.3" if s == "privacy" else ("0.9" if C[s]["kind"] in ("service", "partner") else "0.8"))
     urls = "".join(f"  <url>\n    <loc>https://woodswastemn.com/{'' if s == 'index' else s}</loc>\n    <lastmod>{today}</lastmod>\n    <priority>{pri(s)}</priority>\n  </url>\n" for s in slugs)
     open(os.path.join(ROOT, "sitemap.xml"), "w").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
 
@@ -895,11 +992,14 @@ def main():
                      ("13 reviews on Google", f"{NREV} reviews on Google"), ('<div class="rev-score"><b>5.0</b>', f'<div class="rev-score"><b>{RATING}</b>'),
                      ("[[RATING]]", RATING), ("[[NREV]]", NREV)):
             out = out.replace(a, b)
+        out = out.replace('<script src="/script.js"></script>', f'<script src="/script.js?v={JS_V}"></script>')
         out = out.replace('<svg viewBox="0 0 24 24"', '<svg width="24" height="24" viewBox="0 0 24 24"')        # intrinsic size: never huge, even without CSS
         out = out.replace('<svg class="truck" viewBox="0 0 124 66"', '<svg class="truck" width="150" height="80" viewBox="0 0 124 66"')
         open(os.path.join(ROOT, slug + ".html"), "w").write(out)
         n += 1; built.append(slug)
-    sitemap(["index"] + [s for s in built if C[s]["kind"] in ("service", "partner")] + [s for s in built if C[s]["kind"] == "city"])
+    priv = build_privacy().replace("FOOT_SVC_SLOT", FOOT_SVC).replace('<svg viewBox="0 0 24 24"', '<svg width="24" height="24" viewBox="0 0 24 24"')
+    open(os.path.join(ROOT, "privacy.html"), "w").write(priv); n += 1
+    sitemap(["index"] + [s for s in built if C[s]["kind"] in ("service", "partner")] + [s for s in built if C[s]["kind"] == "city"] + ["privacy"])
     print("built", n, "pages + sitemap")
 
 
