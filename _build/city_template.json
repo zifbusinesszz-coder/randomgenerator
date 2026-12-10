@@ -1,0 +1,36 @@
+{
+ "_note": "Frozen copy of the Lakeville why/FAQ (2026-12-10). new_city_content() fills newer town pages from this, so Lakeville-only copy in content.json stays on Lakeville.",
+ "why": {
+  "h2": "Local, fast, and honest",
+  "paras": [
+   "We're a local, owner-operated crew based nearby in Farmington — close enough to Lakeville to roll out fast, often the same day. We donate usable items and recycle what we can before anything heads to the landfill.",
+   "You get a clear quote upfront with no surprise fees, and we do all the heavy lifting, loading, and cleanup. You don't lift a finger."
+  ]
+ },
+ "faq": [
+  [
+   "How much does junk removal cost in Lakeville?",
+   "Our minimum pickup is $199, which covers a single item or a small load. Larger jobs are priced by how much truck space your load takes — a full garage or estate cleanout is quoted by volume before we start. No hidden fees. Call or text (507) 298-1179 for a fast estimate."
+  ],
+  [
+   "Do you offer same-day junk removal in Lakeville?",
+   "Yes — same-day service is frequently available in Lakeville. Call or text in the morning and we can often have a crew out the same day, typically within 2 hours."
+  ],
+  [
+   "What items do you take?",
+   "Almost everything: furniture, appliances, mattresses, electronics, construction debris, yard waste (spring to mid-November), garage contents, and general clutter. We don't take paint, chemicals or other hazardous waste."
+  ],
+  [
+   "Do I need to carry anything to the curb?",
+   "No. We do all the lifting and carrying — from any room, any floor, any part of your property. You just point at what needs to go."
+  ],
+  [
+   "What happens to my items after pickup?",
+   "We sort everything afterward. Usable furniture and household items are donated or resold so they get a second life instead of going straight to a landfill. Recyclables are sorted and handled properly."
+  ],
+  [
+   "Are you locally owned?",
+   "Yes. Wood's Waste is a small, owner-operated business run by Griffin and Gavin out of Farmington, MN. When you call, you're talking to the people who'll actually show up and do the work."
+  ]
+ ]
+}

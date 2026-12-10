@@ -4636,6 +4636,10 @@
     "Yes — same-day service is frequently available in Lakeville. Call or text in the morning and we can often have a crew out the same day, typically within 2 hours."
    ],
    [
+    "Will my Lakeville garbage hauler take a couch or a fridge?",
+    "Lakeville residents pick their own licensed hauler, and each hauler sets its own rules for big items. A bulky pickup usually costs extra and has to be at the curb. We take items from inside your home, garage or yard, and one upfront price covers loading, hauling and disposal."
+   ],
+   [
     "What items do you take?",
     "Almost everything: furniture, appliances, mattresses, electronics, construction debris, yard waste (spring to mid-November), garage contents, and general clutter. We don't take paint, chemicals or other hazardous waste."
    ],
@@ -4644,8 +4648,12 @@
     "No. We do all the lifting and carrying — from any room, any floor, any part of your property. You just point at what needs to go."
    ],
    [
-    "What happens to my items after pickup?",
-    "We sort everything afterward. Usable furniture and household items are donated or resold so they get a second life instead of going straight to a landfill. Recyclables are sorted and handled properly."
+    "Where does junk from Lakeville go?",
+    "Usable furniture and household items are donated or resold so they get a second life. The rest goes to Recycle Minnesota on 215th Street West in Lakeville."
+   ],
+   [
+    "Where can I take paint and chemicals in Lakeville?",
+    "We don’t take paint, chemicals or other hazardous waste. Dakota County’s Recycling Zone at 3365 Dodd Road in Eagan takes most of it free for county residents."
    ],
    [
     "Are you locally owned?",
@@ -4653,19 +4661,19 @@
    ]
   ],
   "intro": {
-   "h2": "Lakeville's Trusted Junk Removal Team",
+   "h2": "Lakeville is the shortest drive we make",
    "eyebrow": "Lakeville, MN",
    "paras": [
-    "Wood's Waste is a locally owned junk removal company serving Lakeville and the surrounding south metro. Founded by Griffin and Gavin — two Minnesota natives — we built this business on the belief that junk removal should be simple, fast, and done right.",
-    "Whether you're clearing out a garage in Holyoke, decluttering a home near Lake Marion, or need construction debris hauled from a renovation project, our team shows up on time, works efficiently, and leaves the space clean.",
-    "Same-day service is available throughout Lakeville. Give us a call or fill out our quote form and we'll get back to you within 2 hours."
+    "Our truck is kept in Lakeville, and our loads go to Recycle Minnesota on 215th Street West, also in Lakeville. That makes Lakeville the shortest drive we make, so same-day pickups here are often possible.",
+    "We work all over town, from older homes near downtown on Holyoke Avenue to houses around Lake Marion and Orchard Lake. One couch or a packed garage, we do all the lifting and sweep up before we leave.",
+    "Lakeville doesn’t run its own trash pickup. Each household picks one of the city’s licensed haulers, and a bulky pickup through a hauler usually costs extra and has to be at the curb. We take things from wherever they are, inside or out, for one upfront price."
    ]
   },
   "why": {
    "h2": "Local, fast, and honest",
    "paras": [
-    "We're a local, owner-operated crew based nearby in Farmington — close enough to Lakeville to roll out fast, often the same day. We donate usable items and recycle what we can before anything heads to the landfill.",
-    "You get a clear quote upfront with no surprise fees, and we do all the heavy lifting, loading, and cleanup. You don't lift a finger."
+    "We’re a local, owner-operated crew: the people who answer your text are the ones who show up. We donate usable items and recycle what we can before anything goes to the landfill.",
+    "You get the full price before we start, with no surprise fees, and we do all the loading and cleanup."
    ]
   },
   "nearby": [

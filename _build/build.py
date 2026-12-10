@@ -82,7 +82,7 @@ I_STAR = '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stro
 BAND_PRICE = ("From $199", "Upfront load pricing. A full load is $699.")
 BAND_SAME = ("Same-day pickup", "Often available when you reach us in the morning.")
 BAND_TRAVEL = ("Free travel", HOME_TOWNS + ".")
-RATING, NREV = "4.8", "17"          # Google, 2026-11-20 (Places API). Update both when the profile changes.
+RATING, NREV = "4.8", "18"          # Google, 2026-12-10 (Maps listing). Update both when the profile changes.
 OLD_REVIEWS = [
     ("KH", "Kjerstin Hedstrom", "Responsive and timely! All my junk was gone less than 24 hours after contacting them. Great job!"),
     ("MD", "Mary DeHate", "Responded quickly, showed up when they said and cheerfully hauled stuff away. Very positive experience."),
@@ -934,8 +934,11 @@ NEARBY_ADD = {"lakeville": ["elko-new-market"], "prior-lake": ["credit-river"], 
               "st-paul": ["roseville"], "maplewood": ["roseville"], "plymouth": ["wayzata", "golden-valley"]}
 
 
+CITY_TEMPLATE = {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "city_template.json"))).items() if k in ("why", "faq")}
+
+
 def new_city_content(slug, d):
-    base = C["lakeville"]; place = d["place"]; r = ROUTES[slug]
+    base = {**C["lakeville"], **CITY_TEMPLATE}; place = d["place"]; r = ROUTES[slug]   # template why/FAQ, not Lakeville's own copy
     def sub(x):
         return x.replace("lakeville", slug).replace("Lakeville", place)
     metas = [sub(m) for m in base["metas"] if 'name="keywords"' not in m and "geo.position" not in m]
