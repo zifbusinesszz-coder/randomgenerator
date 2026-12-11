@@ -480,27 +480,23 @@ def areas(title, lede, chips):
 </section>'''
 
 
-def quote(where=""):
+def quote(where="", offer=True):   # offer=False where the page has no $25-off (seasonal service, realtors)
+    deal = " · <b>$25 off</b> your first half load or more" if offer else ""
     return f'''
 <section class="sec sec-sand" id="quote">
   <div class="wrap quote">
-    <div class="quote-side reveal">
+    <div class="quote-side">
       <div class="quote-head"><span class="eyebrow">Free quote</span>
       <h2 style="margin-top:12px">Get your price today</h2>
-      <p class="lede" style="margin-top:14px">Tell us what needs to go{where} and add a photo if you can. We’ll text you a price, usually the same day.</p></div>
+      <p class="lede" style="margin-top:14px">Tell us what needs to go{where} and add a photo if you can. We’ll text you a price, usually the same day.</p>
+      <div class="qproof"><img src="/img/team-hero.jpg" width="84" height="44" alt=""><div><span class="qp-rate"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></svg><span><b>{RATING}</b> on Google <span class="nw">· {NREV}&nbsp;reviews</span></span></span><small>From $199{deal}</small></div></div></div>
       <div class="quote-more"><ul><li>{CHECK}No obligation, no pressure</li><li>{CHECK}Starting at $199, price set before we start</li><li>{CHECK}Same-day pickup often available</li></ul>
       <div class="alt"><b>Faster by text?</b><p>Snap a few photos and send them straight to Griffin.</p>
         <div class="row"><a class="btn btn-green sms-link" href="{SMS}">Text {PHONE}</a><a class="btn btn-line" href="{TEL}">Call</a></div></div></div>
     </div>
-    <div class="form-card reveal" id="form">
+    <div class="form-card" id="form">
       <form id="bookingForm" class="quote-form">
-        <div class="row2">
-          <div class="field"><label for="bName">Full name</label><input class="input" type="text" id="bName" required autocomplete="name" placeholder="Jane Smith"></div>
-          <div class="field"><label for="bPhone">Phone number</label><input class="input" type="tel" id="bPhone" required autocomplete="tel" placeholder="(507) 555-0100"></div>
-        </div>
-        <div class="field"><label for="bAddress">Town or ZIP</label><input class="input" type="text" id="bAddress" required autocomplete="postal-code" placeholder="Farmington or 55024"></div>
-        <div class="field"><label for="bItems">What needs to be removed?</label><textarea class="input" id="bItems" required rows="3" placeholder="e.g. couch, 2 mattresses, garage cleanout..."></textarea></div>
-        <div class="field"><label for="bWhen">When are you looking to get this done?</label><select class="input" id="bWhen" required><option value="">Choose one...</option><option>As soon as possible</option><option>This week</option><option>Next week</option><option>In the next month</option><option>Not sure yet, just want a price</option></select></div>
+        <div class="field"><label for="bItems">What needs to go?</label><textarea class="input" id="bItems" required rows="3" placeholder="e.g. couch, 2 mattresses, garage cleanout..."></textarea></div>
         <div class="field">
           <div class="field-head"><label>Photos</label><span class="opt">Optional, but gets you a faster price</span></div>
           <div class="drop" id="dropZone" onclick="document.getElementById('fileInput').click()" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');handleFiles(event.dataTransfer.files)">
@@ -508,6 +504,12 @@ def quote(where=""):
           </div>
           <input type="file" id="fileInput" multiple accept="image/*,.pdf,.heic,.heif" hidden onchange="handleFiles(this.files)">
           <div class="file-list" id="fileList"></div>
+        </div>
+        <div class="field"><label for="bAddress">Town or ZIP</label><input class="input" type="text" id="bAddress" required autocomplete="postal-code" placeholder="Farmington or 55024"></div>
+        <div class="field"><div class="field-head"><label for="bWhen">When do you want it gone?</label><span class="opt">Optional</span></div><select class="input" id="bWhen"><option value="">Choose one...</option><option>As soon as possible</option><option>This week</option><option>Next week</option><option>In the next month</option><option>Not sure yet, just want a price</option></select></div>
+        <div class="row2">
+          <div class="field"><label for="bName">Full name</label><input class="input" type="text" id="bName" required autocomplete="name" placeholder="Jane Smith"></div>
+          <div class="field"><label for="bPhone">Phone number</label><input class="input" type="tel" id="bPhone" required autocomplete="tel" placeholder="(507) 555-0100"></div>
         </div>
         <button type="submit" class="btn btn-green btn-block" id="submitBtn">Get my free quote →</button>
         <div class="form-status" id="formStatus"></div>
@@ -733,7 +735,7 @@ def build_service(slug, p):
             + faq(f"{s['name']}: common questions", p["faq_final"])
             + services("We haul everything else too", "One call covers the whole job.", skip=slug)
             + areas("Serving the south metro &amp; beyond", "Home base is Farmington. We’re in these towns every week.", ALL_AREAS)
-            + quote() + band() + FOOT)
+            + quote(offer=not s.get("season")) + band() + FOOT)
 
 
 def zone_map_html():
@@ -924,7 +926,7 @@ def build_partner(slug, p):
     lede = "Junk removal partner for south metro realtors and property managers. Whole-house cleanouts, move-out leftovers and rental turnovers, with priority scheduling and before/after photos."
     return (head(p, slug) + topbar() + hero("For realtors &amp; property managers", h1, lede, "curb", offer="<b>10% off</b> whole-house cleanouts for agents’ clients, and first unit cleanouts for property managers.") + offers
             + work(["curb", "lot"]) + steps + pricing() + reviews(slug)
-            + faq("Questions from agents and property managers", p["faq_final"]) + quote() + band("Text a few photos of the listing or unit and get a price today.") + FOOT)
+            + faq("Questions from agents and property managers", p["faq_final"]) + quote(offer=False) + band("Text a few photos of the listing or unit and get a price today.") + FOOT)
 
 
 NEW_CITIES = json.load(open(os.path.join(ROOT, "_build", "new_cities.json")))

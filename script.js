@@ -30,6 +30,9 @@ function initNav() {
   }
 }
 
+/* 12-11: smooth scrolling only after load (see html.smooth in site.css), so /#quote from an ad jumps straight to the form */
+window.addEventListener('load', function () { setTimeout(function () { document.documentElement.classList.add('smooth'); }, 400); });
+
 /* ── Scroll reveal ── */
 function initReveal() {
   var els = document.querySelectorAll('.reveal');
@@ -306,11 +309,12 @@ document.addEventListener('DOMContentLoaded', function () {
       items: document.getElementById('bItems').value,
       // 11-20: quotes happen by text/call — one "when" question instead of a date + time slot. The Apps Script still gets
       // date/time fields (date = the answer, time empty) and the answer is also at the top of items, so it shows on his phone.
-      date: (document.getElementById('bWhen') || {}).value || '',
+      // 12-11: 'when' is optional now; a blank answer goes to the Apps Script as 'Not given'
+      date: (document.getElementById('bWhen') || {}).value || 'Not given',
       time: '',
       files: files
     };
-    if (payload.date) payload.items = 'When: ' + payload.date + '\n' + payload.items;
+    if (payload.date && payload.date !== 'Not given') payload.items = 'When: ' + payload.date + '\n' + payload.items;
     try { payload.items = payload.items + '\n\n' + wwLeadFrom(); } catch (err) {}   // 12-10: page + source, see wwLeadFrom
     try {
       await fetch('https://script.google.com/macros/s/AKfycbzGbctgjm5ekt7CFSVRzCHDxff_6X88b6mjY3yyb5gHXzTcGD5ZTtSWOYrP8-I4-IkQVw/exec', {
