@@ -255,6 +255,8 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .form-done a{color:var(--green-d);font-weight:700}
 .fine{font-size:13px;color:var(--muted);text-align:center}
 @media (max-width:900px){.quote{grid-template-columns:1fr;gap:32px}}
+/* 12-11: on phones the form comes right after the heading (the ads land on #quote); the checklist and "Faster by text?" box move below it */
+@media (max-width:900px){.quote{gap:22px}.quote-side{display:contents}.form-card{order:1}.quote-more{order:2}}
 @media (max-width:560px){.row2{grid-template-columns:1fr}.form-card{padding:22px}}
 
 /* cta band + footer */

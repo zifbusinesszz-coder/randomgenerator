@@ -214,6 +214,36 @@ function readFileAsBase64(file) {
     r.readAsDataURL(file);
   });
 }
+// 12-11: phone photos are 3–5 MB each. Each image is shrunk to at most 1600px as a JPEG (a few hundred KB) before sending,
+// so uploads are quick on cell data and stay far under Apps Script's request limit. The no-cors post can't see a
+// rejected request, so a too-big upload would show "Got it!" while the lead never arrived.
+// Resolves with base64 JPEG data, or null to send the original (not an image, the browser can't decode it, or it's already smaller).
+var WW_PHOTO_MAX = 1600, WW_PHOTO_Q = 0.72;
+function wwShrinkImage(file) {
+  return new Promise(function (resolve) {
+    if (!file || !file.type || file.type.indexOf('image/') !== 0 || file.type === 'image/gif') return resolve(null);
+    var url, img = new Image();
+    function done(v) { try { URL.revokeObjectURL(url); } catch (e) {} resolve(v); }
+    img.onload = function () {
+      try {
+        var w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, WW_PHOTO_MAX / Math.max(w, h));
+        if (!w || !h) return done(null);
+        var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+        var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);   // transparent PNGs → white, not black
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        var data = c.toDataURL('image/jpeg', WW_PHOTO_Q).split(',')[1] || '';
+        done(data && data.length * 0.75 < file.size ? data : null);
+      } catch (e) { done(null); }
+    };
+    img.onerror = function () { done(null); };
+    try { url = URL.createObjectURL(file); img.src = url; } catch (e) { resolve(null); }
+  });
+}
+async function wwPhotoPayload(f) {
+  var small = await wwShrinkImage(f);
+  if (small) return { name: f.name.replace(/\.[^.]*$/, '') + '.jpg', type: 'image/jpeg', data: small };
+  return { name: f.name, type: f.type, data: await readFileAsBase64(f) };
+}
 
 /* ── Lead source (12-10): which page a quote came from and how the visitor reached the site ──
    Saved on each landing (last outside visit wins, kept 30 days) and added to quote-form leads as a
@@ -263,9 +293,7 @@ document.addEventListener('DOMContentLoaded', function () {
     btn.disabled = true; btn.textContent = 'Sending...';
     var files = [];
     try {
-      files = await Promise.all(window._uploadedFiles.map(async function (f) {
-        return { name: f.name, type: f.type, data: await readFileAsBase64(f) };
-      }));
+      files = await Promise.all(window._uploadedFiles.map(wwPhotoPayload));   // 12-11: images shrunk first, see wwShrinkImage
     } catch (err) {
       status.style.display = 'block'; status.style.background = 'rgba(239,68,68,.12)'; status.style.color = '#fca5a5';
       status.textContent = 'Error reading files. Please try again.';

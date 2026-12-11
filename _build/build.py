@@ -485,12 +485,12 @@ def quote(where=""):
 <section class="sec sec-sand" id="quote">
   <div class="wrap quote">
     <div class="quote-side reveal">
-      <span class="eyebrow">Free quote</span>
+      <div class="quote-head"><span class="eyebrow">Free quote</span>
       <h2 style="margin-top:12px">Get your price today</h2>
-      <p class="lede" style="margin-top:14px">Tell us what needs to go{where} and add a photo if you can. We’ll text you a price, usually the same day.</p>
-      <ul><li>{CHECK}No obligation, no pressure</li><li>{CHECK}Starting at $199, price set before we start</li><li>{CHECK}Same-day pickup often available</li></ul>
+      <p class="lede" style="margin-top:14px">Tell us what needs to go{where} and add a photo if you can. We’ll text you a price, usually the same day.</p></div>
+      <div class="quote-more"><ul><li>{CHECK}No obligation, no pressure</li><li>{CHECK}Starting at $199, price set before we start</li><li>{CHECK}Same-day pickup often available</li></ul>
       <div class="alt"><b>Faster by text?</b><p>Snap a few photos and send them straight to Griffin.</p>
-        <div class="row"><a class="btn btn-green sms-link" href="{SMS}">Text {PHONE}</a><a class="btn btn-line" href="{TEL}">Call</a></div></div>
+        <div class="row"><a class="btn btn-green sms-link" href="{SMS}">Text {PHONE}</a><a class="btn btn-line" href="{TEL}">Call</a></div></div></div>
     </div>
     <div class="form-card reveal" id="form">
       <form id="bookingForm" class="quote-form">
@@ -498,7 +498,7 @@ def quote(where=""):
           <div class="field"><label for="bName">Full name</label><input class="input" type="text" id="bName" required autocomplete="name" placeholder="Jane Smith"></div>
           <div class="field"><label for="bPhone">Phone number</label><input class="input" type="tel" id="bPhone" required autocomplete="tel" placeholder="(507) 555-0100"></div>
         </div>
-        <div class="field"><label for="bAddress">Address</label><input class="input" type="text" id="bAddress" required autocomplete="street-address" placeholder="123 Main St, Farmington, MN"></div>
+        <div class="field"><label for="bAddress">Town or ZIP</label><input class="input" type="text" id="bAddress" required autocomplete="postal-code" placeholder="Farmington or 55024"></div>
         <div class="field"><label for="bItems">What needs to be removed?</label><textarea class="input" id="bItems" required rows="3" placeholder="e.g. couch, 2 mattresses, garage cleanout..."></textarea></div>
         <div class="field"><label for="bWhen">When are you looking to get this done?</label><select class="input" id="bWhen" required><option value="">Choose one...</option><option>As soon as possible</option><option>This week</option><option>Next week</option><option>In the next month</option><option>Not sure yet, just want a price</option></select></div>
         <div class="field">
@@ -826,7 +826,7 @@ def build_privacy():
 
     <h2>What we collect</h2>
     <ul>
-      <li><b>Quote form on this website:</b> your name, phone number, address, what needs to be removed, when you want it done, any photos you choose to add, plus the page you sent it from and how you reached our site (for example a Google search or one of our ads).</li>
+      <li><b>Quote form on this website:</b> your name, phone number, town or ZIP code, what needs to be removed, when you want it done, any photos you choose to add, plus the page you sent it from and how you reached our site (for example a Google search or one of our ads).</li>
       <li><b>Calls and texts:</b> your phone number and whatever you send us, like photos of the job.</li>
       <li><b>Facebook and Instagram lead forms:</b> the details you enter in the form, such as your name, phone number, town and the size of the job. Meta passes these to us.</li>
       <li><b>Basic website data:</b> like any website, the services that deliver this site (our host, GitHub Pages, and the map on our home page, which loads from OpenStreetMap and Cloudflare) can see your IP address and browser type when you visit.</li>
