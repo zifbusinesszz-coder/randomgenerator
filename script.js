@@ -328,23 +328,25 @@ document.addEventListener('DOMContentLoaded', function () {
 
 /* ── 11-20: ad tracking. Fill in the IDs (Google Ads "AW-…" + its conversion label, Meta Pixel id) and every page
    reports calls, texts and quote-form leads. Empty = nothing loads. ── */
-var WW_TRACK = { googleAds: '', googleLeadLabel: '', googleCallLabel: '', metaPixel: '1159614763457485' };   // Meta Pixel "Woods Waste website" (ad account 1189668392634837), made 2026-12-08
+var WW_TRACK = { ga4: 'G-JK7QRF151K', googleAds: '', googleLeadLabel: '', googleCallLabel: '', metaPixel: '1159614763457485' };   // ga4 = Google Analytics "G-…" (property woodswastemn.com, made 12-10); Meta Pixel "Woods Waste website" (ad account 1189668392634837), made 2026-12-08
 function wwTrack(kind) {
   try {
-    if (window.gtag && WW_TRACK.googleAds) {
+    if (window.gtag && (WW_TRACK.ga4 || WW_TRACK.googleAds)) {
       var lbl = kind === 'lead' ? WW_TRACK.googleLeadLabel : WW_TRACK.googleCallLabel;
-      if (lbl) gtag('event', 'conversion', { send_to: WW_TRACK.googleAds + '/' + lbl });
-      gtag('event', kind === 'lead' ? 'generate_lead' : 'contact', { method: kind });
+      if (WW_TRACK.googleAds && lbl) gtag('event', 'conversion', { send_to: WW_TRACK.googleAds + '/' + lbl });
+      gtag('event', kind === 'lead' ? 'generate_lead' : 'contact', { method: kind });   // GA4: generate_lead = quote form, contact = call/text tap
     }
     if (window.fbq && WW_TRACK.metaPixel) fbq('track', kind === 'lead' ? 'Lead' : 'Contact', { method: kind });
   } catch (e) {}
 }
 (function () {
-  if (WW_TRACK.googleAds) {
-    var g = document.createElement('script'); g.async = true; g.src = 'https://www.googletagmanager.com/gtag/js?id=' + WW_TRACK.googleAds;
+  if (WW_TRACK.ga4 || WW_TRACK.googleAds) {
+    var g = document.createElement('script'); g.async = true; g.src = 'https://www.googletagmanager.com/gtag/js?id=' + (WW_TRACK.ga4 || WW_TRACK.googleAds);
     document.head.appendChild(g);
     window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
-    gtag('js', new Date()); gtag('config', WW_TRACK.googleAds);
+    gtag('js', new Date());
+    if (WW_TRACK.ga4) gtag('config', WW_TRACK.ga4);
+    if (WW_TRACK.googleAds) gtag('config', WW_TRACK.googleAds);
   }
   if (WW_TRACK.metaPixel) {
     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};

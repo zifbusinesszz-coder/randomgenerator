@@ -838,8 +838,8 @@ def build_privacy():
     <h2>Who we share it with</h2>
     <p>Only the services we use to run the business: Google (quote form submissions are sent to our Google account), Meta (for Facebook and Instagram lead forms), and our phone carrier. We also share information if the law requires it.</p>
 
-    <h2>Advertising tools</h2>
-    <p>We may use advertising tools from Meta and Google, such as the Meta Pixel, to measure which ads lead to calls, texts and quote requests, and to show our ads to people who have visited this site. These tools can use cookies. You can control ad personalization in your Facebook, Instagram and Google ad settings, and you can block or delete cookies in your browser.</p>
+    <h2>Analytics and advertising tools</h2>
+    <p>We use Google Analytics to see how people find and use this site, such as which pages they visit and whether they send a quote request, call or text. It uses cookies and doesn’t give us your name or contact details. We may also use advertising tools from Meta and Google, such as the Meta Pixel, to measure which ads lead to calls, texts and quote requests, and to show our ads to people who have visited this site. These tools can use cookies. You can control ad personalization in your Facebook, Instagram and Google ad settings, and you can block or delete cookies in your browser.</p>
 
     <h2>How long we keep it</h2>
     <p>We keep quote and job details for as long as we need them to do the work, keep business and tax records, and answer questions about past jobs.</p>
