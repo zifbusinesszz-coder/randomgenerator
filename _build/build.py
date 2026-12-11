@@ -821,12 +821,12 @@ def build_privacy():
   <div class="wrap legal">
     <span class="eyebrow">Wood’s Waste · Farmington, MN</span>
     <h1>Privacy policy</h1>
-    <p class="updated">Last updated December 8, 2026</p>
+    <p class="updated">Last updated December 10, 2026</p>
     <p>Wood’s Waste is a junk removal business run by Griffin and Gavin out of Farmington, Minnesota. This page explains what information we collect when you ask us for a quote, how we use it, and the choices you have.</p>
 
     <h2>What we collect</h2>
     <ul>
-      <li><b>Quote form on this website:</b> your name, phone number, address, what needs to be removed, when you want it done, and any photos you choose to add.</li>
+      <li><b>Quote form on this website:</b> your name, phone number, address, what needs to be removed, when you want it done, any photos you choose to add, plus the page you sent it from and how you reached our site (for example a Google search or one of our ads).</li>
       <li><b>Calls and texts:</b> your phone number and whatever you send us, like photos of the job.</li>
       <li><b>Facebook and Instagram lead forms:</b> the details you enter in the form, such as your name, phone number, town and the size of the job. Meta passes these to us.</li>
       <li><b>Basic website data:</b> like any website, the services that deliver this site (our host, GitHub Pages, and the map on our home page, which loads from OpenStreetMap and Cloudflare) can see your IP address and browser type when you visit.</li>

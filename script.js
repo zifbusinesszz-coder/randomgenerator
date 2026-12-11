@@ -215,6 +215,44 @@ function readFileAsBase64(file) {
   });
 }
 
+/* ── Lead source (12-10): which page a quote came from and how the visitor reached the site ──
+   Saved on each landing (last outside visit wins, kept 30 days) and added to quote-form leads as a
+   "From:" line. Stores only a page path and a source label, nothing personal. */
+var WW_SRC_KEY = 'ww_src';
+function wwSourceLabel(search, referrer, host) {
+  var q = {};
+  (search || '').replace(/^\?/, '').split('&').forEach(function (kv) {
+    if (!kv) return;
+    var i = kv.indexOf('='), k = i < 0 ? kv : kv.slice(0, i), v = i < 0 ? '' : kv.slice(i + 1);
+    try { k = decodeURIComponent(k.replace(/\+/g, ' ')); v = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (e) {}
+    q[k.toLowerCase()] = v;
+  });
+  if (q.utm_source) return [q.utm_source, q.utm_medium, q.utm_campaign].filter(Boolean).join(' / ').slice(0, 80);
+  if ('gclid' in q || 'gbraid' in q || 'wbraid' in q) return 'Google ad';
+  if ('fbclid' in q) return 'Facebook/Instagram';
+  var r = '';
+  try { r = referrer ? new URL(referrer).hostname.replace(/^www\./, '') : ''; } catch (e) {}
+  if (!r || r === (host || '').replace(/^www\./, '')) return '';          // typed/bookmarked, or a click inside this site
+  if (/(^|\.)google\.[a-z.]+$/.test(r)) return 'Google';
+  if (/(^|\.)bing\.com$/.test(r)) return 'Bing';
+  if (/(^|\.)(facebook\.com|fb\.com|instagram\.com)$/.test(r)) return 'Facebook/Instagram';
+  return r.slice(0, 60);
+}
+(function () {
+  try {
+    var label = wwSourceLabel(location.search, document.referrer, location.hostname), now = Date.now(), saved = null;
+    try { saved = JSON.parse(localStorage.getItem(WW_SRC_KEY) || 'null'); } catch (e) {}
+    if (saved && !(now - saved.t < 30 * 864e5)) saved = null;
+    if (label || !saved) localStorage.setItem(WW_SRC_KEY, JSON.stringify({ s: label || 'Direct', p: location.pathname || '/', t: now }));
+  } catch (e) {}
+})();
+function wwLeadFrom() {
+  var page = location.pathname || '/', s = null;
+  try { s = JSON.parse(localStorage.getItem(WW_SRC_KEY) || 'null'); } catch (e) {}
+  if (!s) { var l = ''; try { l = wwSourceLabel(location.search, document.referrer, location.hostname); } catch (e) {} s = { s: l || 'Direct', p: page }; }
+  return 'From: ' + page + ' | ' + s.s + (s.p && s.p !== page ? ' (landed on ' + s.p + ')' : '');
+}
+
 /* ── Form submit → Apps Script (no-cors, base64 files) ── */
 document.addEventListener('DOMContentLoaded', function () {
   var form = document.getElementById('bookingForm');
@@ -245,6 +283,7 @@ document.addEventListener('DOMContentLoaded', function () {
       files: files
     };
     if (payload.date) payload.items = 'When: ' + payload.date + '\n' + payload.items;
+    try { payload.items = payload.items + '\n\n' + wwLeadFrom(); } catch (err) {}   // 12-10: page + source, see wwLeadFrom
     try {
       await fetch('https://script.google.com/macros/s/AKfycbzGbctgjm5ekt7CFSVRzCHDxff_6X88b6mjY3yyb5gHXzTcGD5ZTtSWOYrP8-I4-IkQVw/exec', {
         method: 'POST', mode: 'no-cors', body: JSON.stringify(payload)
