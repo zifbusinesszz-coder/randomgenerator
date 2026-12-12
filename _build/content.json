@@ -130,6 +130,14 @@
     "It depends on your hauler. Apple Valley licenses several, and each sets its own rules and fees for bulky items, which usually have to be at the curb. We take big items from inside your home, garage or yard for one upfront price."
    ],
    [
+    "Can I take a couch or mattress to the Recycling Zone in Eagan?",
+    "No. Dakota County’s Recycling Zone at 3365 Dodd Road doesn’t take furniture, mattresses or appliances. It does take electronics, and TVs and monitors cost $10. For a couch or mattress, use your hauler’s bulky pickup, a landfill or transfer station, or have us haul it."
+   ],
+   [
+    "Who runs recycling in Apple Valley?",
+    "Dakota Valley Recycling, a program Apple Valley runs together with Burnsville, Eagan and Lakeville. It answers recycling questions, but it isn’t a drop-off site."
+   ],
+   [
     "What items do you take?",
     "Almost everything: furniture, appliances, mattresses, electronics, construction debris, yard waste (spring to mid-November), garage contents, and general clutter. We don't take paint, chemicals or other hazardous waste."
    ],
@@ -184,7 +192,26 @@
     "/bloomington"
    ]
   ],
-  "place": "Apple Valley"
+  "place": "Apple Valley",
+  "options": {
+   "h2": "Getting rid of big items in Apple Valley",
+   "lede": "You have three options. Here’s what each one takes.",
+   "items": [
+    [
+     "Call your hauler",
+     "Apple Valley licenses private trash haulers, and the city is split into zones, each with its own pickup day. Most haulers will do a one-time bulky pickup for an extra fee, from the curb. Call yours for the price."
+    ],
+    [
+     "Drop it off yourself",
+     "Dakota County’s drop-off list doesn’t have a site in Apple Valley. The closest are in Burnsville: the Burnsville Landfill on Cliff Road West and Freeway Transfer Station on West Black Dog Road. Recycle Minnesota on 215th Street West in Lakeville is another option. You’ll need a truck or trailer and someone to help lift."
+    ],
+    [
+     "Have us take it",
+     "We carry it out from any room, haul it and drop it off. Apple Valley is in our home area, so there’s no travel fee. Text a photo and we’ll send the price."
+    ]
+   ],
+   "note": "Drop-off sites are from Dakota County’s large-item list and city websites, checked December 2026. Call a site before you go: fees, hours and accepted items change."
+  }
  },
  "appliance-removal": {
   "kind": "service",
@@ -1188,6 +1215,14 @@
     "You have three options: book a one-time bulky pickup with your licensed hauler (usually for a fee, from the curb), haul it to a transfer station yourself, or have us take it. We carry it out from any room and give you the full price before we start."
    ],
    [
+    "Does Burnsville have a city bulky item pickup?",
+    "No. Burnsville licenses private haulers and doesn’t handle pickup or pricing. Ask your hauler about a one-time large-item pickup, take it to a landfill or transfer station, or have us haul it."
+   ],
+   [
+    "Where can I drop off junk myself in Burnsville?",
+    "Dakota County lists the Burnsville Landfill (2650 Cliff Road W.), Freeway Transfer Station (1020 W. Black Dog Road) and Republic Services (12620 Vincent Ave. S.). Fees, hours and accepted items vary, so call before you load up."
+   ],
+   [
     "What items do you take?",
     "Almost everything: furniture, appliances, mattresses, electronics, construction debris, yard waste (spring to mid-November), garage contents, and general clutter. We don't take paint, chemicals or other hazardous waste."
    ],
@@ -1242,7 +1277,26 @@
     "/bloomington"
    ]
   ],
-  "place": "Burnsville"
+  "place": "Burnsville",
+  "options": {
+   "h2": "Getting rid of big items in Burnsville",
+   "lede": "You have three options. Here’s what each one takes.",
+   "items": [
+    [
+     "Call your hauler",
+     "Burnsville licenses private companies to pick up trash. The city doesn’t do pickup or set prices, so a bulky pickup is between you and your hauler. Expect an extra fee and a spot at the curb."
+    ],
+    [
+     "Drop it off yourself",
+     "Burnsville has more drop-off sites than most towns. Dakota County lists the Burnsville Landfill (2650 Cliff Road W.), Freeway Transfer Station (1020 W. Black Dog Road) and Republic Services (12620 Vincent Ave. S.). You’ll need a truck or trailer and someone to help lift."
+    ],
+    [
+     "Have us take it",
+     "We carry it out from any room, haul it and drop it off. Burnsville is in our home area, so there’s no travel fee. Text a photo and we’ll send the price."
+    ]
+   ],
+   "note": "Drop-off sites are from Dakota County’s large-item list and city websites, checked December 2026. Call a site before you go: fees, hours and accepted items change."
+  }
  },
  "chanhassen": {
   "kind": "city",
@@ -4656,6 +4710,14 @@
     "Lakeville residents pick their own licensed hauler, and each hauler sets its own rules for big items. A bulky pickup usually costs extra and has to be at the curb. We take items from inside your home, garage or yard, and one upfront price covers loading, hauling and disposal."
    ],
    [
+    "Is there a place to drop off junk in Lakeville?",
+    "Yes. Recycle Minnesota at 8812 215th St. W. is the Lakeville site on Dakota County’s drop-off list, and it’s where our loads go too. Call them for fees and what they accept before you go."
+   ],
+   [
+    "Who runs recycling in Lakeville?",
+    "Dakota Valley Recycling, a program Lakeville runs together with Apple Valley, Burnsville and Eagan. It answers recycling questions, but it isn’t a drop-off site."
+   ],
+   [
     "What items do you take?",
     "Almost everything: furniture, appliances, mattresses, electronics, construction debris, yard waste (spring to mid-November), garage contents, and general clutter. We don't take paint, chemicals or other hazardous waste."
    ],
@@ -4714,7 +4776,26 @@
     "/prior-lake"
    ]
   ],
-  "place": "Lakeville"
+  "place": "Lakeville",
+  "options": {
+   "h2": "Getting rid of big items in Lakeville",
+   "lede": "You have three options. Here’s what each one takes.",
+   "items": [
+    [
+     "Call your hauler",
+     "Lakeville households each pick a licensed hauler, and a bulky pickup usually costs extra and has to be at the curb. Call yours for the price."
+    ],
+    [
+     "Drop it off yourself",
+     "Recycle Minnesota at 8812 215th St. W. is right in Lakeville, and it’s where our own loads go. The next closest sites on Dakota County’s list are the Burnsville Landfill and Freeway Transfer Station. You’ll need a truck or trailer and someone to help lift."
+    ],
+    [
+     "Have us take it",
+     "Our truck is kept in Lakeville, so this is the shortest drive we make and there’s no travel fee. We carry it out from any room and haul it off. Text a photo and we’ll send the price."
+    ]
+   ],
+   "note": "Drop-off sites are from Dakota County’s large-item list and city websites, checked December 2026. Call a site before you go: fees, hours and accepted items change."
+  }
  },
  "maple-grove": {
   "kind": "city",

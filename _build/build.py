@@ -657,6 +657,15 @@ def build_city(slug, p):
       <a class="btn btn-green" href="#quote">Get a free quote</a></div>
   </div>
 </section>'''
+    o = p.get("options")   # optional per-town "your options for big items" block (content.json)
+    opts_html = "" if not o else f'''
+<section class="sec" id="options">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="eyebrow">{esc(city)} disposal options</span><h2>{esc(o["h2"])}</h2><p class="lede">{esc(o["lede"])}</p></div>
+    <div class="svc-grid">{"".join(f'<div class="local-card reveal"><h3>{esc(t)}</h3><p>{esc(x)}</p></div>' for t, x in o["items"])}</div>
+    <p class="lede" style="margin-top:18px;font-size:14px">{esc(o["note"])}</p>
+  </div>
+</section>'''
     near = [(h.strip("/").replace(".html", ""), n, 0) for n, h in p["nearby"]]
     near.append(("#areas-all", "", 0))
     near = [x for x in near if x[1]]
@@ -672,7 +681,7 @@ def build_city(slug, p):
     lede = f"Local, owner-run junk removal for {esc(city)}. Furniture, appliances, garages and full cleanouts. We do all the lifting."
     band_ = [BAND_PRICE, BAND_SAME, travel_item(slug, esc(city))]
     return (head(p, slug) + topbar() + hero(f"Junk removal · {esc(city)}, MN", h1, lede, band=band_) + local
-            + pop_sec
+            + opts_html + pop_sec
             + work(["garage", "curb"]) + pricing() + STEPS + reviews(slug)
             + faq(f"Junk removal in {esc(city)}: common questions", p["faq_final"]) + near_html + quote(f" in {esc(city)}")
             + band(f"Serving {esc(city)} and the south metro. Text a photo and get a price today.") + FOOT)
