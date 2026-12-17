@@ -400,7 +400,7 @@ function wwTrack(kind) {
    Only windows booked through this page show as taken: jobs he books by phone don't, which is why the copy says "we text to confirm". */
 var WW_BOOK = {
   days: 10,                 // how many days ahead you can pick (today included)
-  closed: [],               // days of the week with no pickups: 0 = Sunday … 6 = Saturday, e.g. [0] for no Sundays
+  closed: [6],              // 12-16 his call: no Saturday pickups. Days of the week with no pickups: 0 = Sunday … 6 = Saturday, e.g. [0] for no Sundays
   skip: ['12-25', '01-01', '07-04'],   // MM-DD dates never offered (holidays)
   leadMinutes: 90,          // today's windows close this long before they start
   windows: [['08:00', '8–10 AM'], ['10:00', '10 AM–12 PM'], ['12:00', '12–2 PM'], ['14:00', '2–4 PM'], ['16:00', '4–6 PM']]
