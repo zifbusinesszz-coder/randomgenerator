@@ -399,10 +399,10 @@ function wwTrack(kind) {
    start ("10:00"), so a window someone books here comes back from ?date= as taken and is greyed out for the next person.
    Only windows booked through this page show as taken: jobs he books by phone don't, which is why the copy says "we text to confirm". */
 var WW_BOOK = {
-  days: 11,                 // how many days ahead you can pick (counting today, which the 24h lead time always hides)
+  days: 10,                 // how many days ahead you can pick (today included)
   closed: [6],              // 12-16 his call: no Saturday pickups. Days of the week with no pickups: 0 = Sunday … 6 = Saturday, e.g. [0] for no Sundays
   skip: ['12-25', '01-01', '07-04'],   // MM-DD dates never offered (holidays)
-  leadMinutes: 1440,        // 12-17 his call: book at least a day ahead (24h). A window must start at least this long from now
+  leadMinutes: 360,         // 12-17 his call: same-day is fine, but a window must start at least 6 hours from now (truck rental)
   windows: [['08:00', '8–10 AM'], ['10:00', '10 AM–12 PM'], ['12:00', '12–2 PM'], ['14:00', '2–4 PM'], ['16:00', '4–6 PM']]
 };
 var WW_GAS = 'https://script.google.com/macros/s/AKfycbzGbctgjm5ekt7CFSVRzCHDxff_6X88b6mjY3yyb5gHXzTcGD5ZTtSWOYrP8-I4-IkQVw/exec';
