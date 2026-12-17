@@ -344,7 +344,7 @@ document.addEventListener('DOMContentLoaded', function () {
 /* ── 11-20: Call / Text bar pinned to the bottom on phones (every page) ── */
 (function () {
   function addBar() {
-    if (document.getElementById('wwCallBar')) return;
+    if (document.getElementById('wwCallBar') || document.getElementById('bookFlow')) return;   // 12-16: not on /book, it covers the step buttons
     var ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
     var sms = 'sms:+15072981179' + (ios ? '&' : '?') + 'body=' + encodeURIComponent('Hi! Junk removal quote, photos attached:');
     var bar = document.createElement('div'); bar.id = 'wwCallBar'; bar.className = 'ww-callbar';
@@ -391,3 +391,148 @@ function wwTrack(kind) {
     if (a) wwTrack(a.getAttribute('href').indexOf('sms:') === 0 ? 'text' : 'call');
   }, true);
 })();
+
+
+/* ── 12-16: /book "Check availability" flow ──
+   Step 1 ZIP (checked against window.WW_ZIPS, built from _build/zips.json) → 2 day + arrival window → 3 what's going (+ photos)
+   → 4 name, phone, street. Sends the same Apps Script payload as the quote form, with date = YYYY-MM-DD and time = the window's
+   start ("10:00"), so a window someone books here comes back from ?date= as taken and is greyed out for the next person.
+   Only windows booked through this page show as taken: jobs he books by phone don't, which is why the copy says "we text to confirm". */
+var WW_BOOK = {
+  days: 10,                 // how many days ahead you can pick (today included)
+  closed: [],               // days of the week with no pickups: 0 = Sunday … 6 = Saturday, e.g. [0] for no Sundays
+  skip: ['12-25', '01-01', '07-04'],   // MM-DD dates never offered (holidays)
+  leadMinutes: 90,          // today's windows close this long before they start
+  windows: [['08:00', '8–10 AM'], ['10:00', '10 AM–12 PM'], ['12:00', '12–2 PM'], ['14:00', '2–4 PM'], ['16:00', '4–6 PM']]
+};
+var WW_GAS = 'https://script.google.com/macros/s/AKfycbzGbctgjm5ekt7CFSVRzCHDxff_6X88b6mjY3yyb5gHXzTcGD5ZTtSWOYrP8-I4-IkQVw/exec';
+document.addEventListener('DOMContentLoaded', function () {
+  var card = document.getElementById('bookFlow');
+  if (!card) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var st = { step: 1, zip: '', town: '', day: null, win: null };
+  var booked = {};
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  var ymd = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  var dayLabel = function (d) { return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); };
+  function msg(id, text, kind) { var m = $(id); m.textContent = text || ''; m.className = 'bk-msg' + (kind ? ' ' + kind : ''); }
+
+  function show(n) {
+    st.step = n;
+    card.querySelectorAll('.bk-step').forEach(function (s) { s.hidden = +s.getAttribute('data-s') !== n; });
+    $('bkBar').style.width = Math.min(100, n * 25) + '%';
+    $('bkCount').textContent = n <= 4 ? 'Step ' + n + ' of 4' : 'Done';
+    $('bkWhere').hidden = !(n >= 2 && n <= 4 && st.zip);
+    if (n === 2 && !$('bkDays').children.length) renderDays();
+    var f = card.querySelector('.bk-step[data-s="' + n + '"] input, .bk-step[data-s="' + n + '"] textarea');
+    if (window.scrollY > card.offsetTop) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (f && n !== 2 && window.matchMedia('(min-width:900px)').matches) f.focus();
+  }
+  function summary() {
+    $('sumWhere').textContent = st.zip ? (st.town ? st.town + ' ' : '') + st.zip : '–';
+    $('bkWhereT').textContent = st.zip ? (st.town ? st.town + ', ' : 'ZIP ') + st.zip : '';
+    $('sumWhen').textContent = st.day && st.win ? dayLabel(st.day) + ', ' + st.win[1] : (st.day ? dayLabel(st.day) : '–');
+  }
+
+  // step 1: ZIP
+  function checkZip() {
+    var z = ($('bkZip').value || '').replace(/\D/g, '').slice(0, 5);
+    $('bkZip').value = z; st.zip = ''; st.town = '';
+    if (z.length < 5) { msg('bkZipMsg', z ? 'Enter all 5 digits.' : ''); summary(); return false; }
+    if (window.WW_ZIPS && WW_ZIPS[z]) { st.zip = z; st.town = WW_ZIPS[z]; msg('bkZipMsg', 'Good news, we come to ' + st.town + '.', 'ok'); }
+    else if (/^5[56]/.test(z)) { st.zip = z; msg('bkZipMsg', 'That’s a bit outside our usual area, but send your request and we’ll let you know if we can make it.', 'warn'); }
+    else { msg('bkZipMsg', 'We only work in the Twin Cities south metro, Minnesota. Double-check the ZIP?', 'err'); summary(); return false; }
+    summary(); return true;
+  }
+  $('bkZip').addEventListener('input', checkZip);
+  $('bkChange').addEventListener('click', function () { show(1); });
+  $('bkZip').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (checkZip()) show(2); } });
+
+  // step 2: day + window
+  function winsLeft(d) {
+    var now = new Date(), isToday = ymd(d) === ymd(now);
+    return WW_BOOK.windows.filter(function (w) {
+      if (!isToday) return true;
+      var t = new Date(d); t.setHours(+w[0].slice(0, 2), +w[0].slice(3), 0, 0);
+      return t - now >= WW_BOOK.leadMinutes * 60000;
+    });
+  }
+  function renderDays() {
+    var box = $('bkDays'), now = new Date();
+    for (var i = 0; i < WW_BOOK.days; i++) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+      if (WW_BOOK.closed.indexOf(d.getDay()) !== -1 || WW_BOOK.skip.indexOf(ymd(d).slice(5)) !== -1 || !winsLeft(d).length) continue;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'bk-day'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
+      b.innerHTML = '<small>' + (i === 0 ? 'Today' : i === 1 ? 'Tmrw' : d.toLocaleDateString('en-US', { weekday: 'short' })) + '</small><b>' + d.getDate() + '</b><span>' + d.toLocaleDateString('en-US', { month: 'short' }) + '</span>';
+      b.setAttribute('aria-label', dayLabel(d)); b._d = d;
+      b.addEventListener('click', function () { pickDay(this); });
+      box.appendChild(b);
+    }
+  }
+  function pickDay(btn) {
+    $('bkDays').querySelectorAll('.bk-day').forEach(function (x) { x.setAttribute('aria-checked', x === btn ? 'true' : 'false'); });
+    st.day = btn._d; st.win = null; summary(); msg('bkWhenMsg', '');
+    var key = ymd(st.day);
+    if (booked[key]) return renderWins(booked[key]);
+    $('bkWins').innerHTML = '<p class="bk-help">Checking open times…</p>';
+    var done = false, fin = function (list) { if (done) return; done = true; booked[key] = list; if (st.day && ymd(st.day) === key) renderWins(list); };
+    setTimeout(function () { fin([]); }, 6000);       // slow connection: show every window, he confirms by text anyway
+    fetch(WW_GAS + '?date=' + key).then(function (r) { return r.json(); }).then(function (d) { fin((d && d.booked) || []); }).catch(function () { fin([]); });
+  }
+  function renderWins(taken) {
+    var box = $('bkWins'), open = winsLeft(st.day).map(function (w) { return w[0]; });
+    box.innerHTML = '';
+    WW_BOOK.windows.forEach(function (w) {
+      if (open.indexOf(w[0]) === -1) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'bk-win'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
+      b.textContent = w[1];
+      if (taken.indexOf(w[0]) !== -1) { b.disabled = true; b.setAttribute('aria-label', w[1] + ', taken'); }
+      b.addEventListener('click', function () {
+        box.querySelectorAll('.bk-win').forEach(function (x) { x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
+        st.win = w; summary(); msg('bkWhenMsg', '');
+      });
+      box.appendChild(b);
+    });
+    if (!box.querySelector('.bk-win:not([disabled])')) box.innerHTML = '<p class="bk-help">That day is full. Try another day.</p>';
+  }
+
+  // next / back
+  var checks = {
+    1: function () { if (!checkZip()) { if (!$('bkZipMsg').textContent) msg('bkZipMsg', 'Enter your ZIP code to continue.', 'err'); return false; } return true; },
+    2: function () { if (!st.day || !st.win) { msg('bkWhenMsg', st.day ? 'Pick an arrival window.' : 'Pick a day and an arrival window.', 'err'); return false; } return true; },
+    3: function () { if (!$('bkItems').value.trim() && !window._uploadedFiles.length) { msg('bkItemsMsg', 'Tell us what’s going, or add a photo.', 'err'); return false; } msg('bkItemsMsg', ''); return true; }
+  };
+  card.querySelectorAll('[data-next]').forEach(function (b) { b.addEventListener('click', function () { if (checks[st.step]()) show(st.step + 1); }); });
+  card.querySelectorAll('[data-back]').forEach(function (b) { b.addEventListener('click', function () { show(st.step - 1); }); });
+
+  // step 4: send
+  $('bkSend').addEventListener('click', async function () {
+    var btn = this, name = $('bkName').value.trim(), phone = $('bkPhone').value.trim(), street = $('bkStreet').value.trim();
+    if (!name) return msg('bkSendMsg', 'Add your name.', 'err');
+    if (phone.replace(/\D/g, '').length < 10) return msg('bkSendMsg', 'Add a 10-digit phone number so we can text you.', 'err');
+    msg('bkSendMsg', ''); btn.disabled = true; btn.textContent = 'Sending…';
+    var files = [];
+    try { files = await Promise.all(window._uploadedFiles.map(wwPhotoPayload)); } catch (e) { files = []; }
+    var when = dayLabel(st.day) + ', ' + st.win[1] + ' arrival';
+    var where = st.zip + (st.town ? ' (' + st.town + ')' : ' (outside usual area)');
+    var items = 'BOOKING REQUEST: ' + when + '\nZIP ' + where + '\n\n' + ($('bkItems').value.trim() || '(see photos)');
+    try { items += '\n\n' + wwLeadFrom(); } catch (e) {}
+    var payload = { name: name, phone: phone, address: street ? street + ', ' + where : 'ZIP ' + where, items: items, date: ymd(st.day), time: st.win[0], files: files };
+    try {
+      await fetch(WW_GAS, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) });
+      wwTrack('lead');
+      var first = name.split(/\s+/)[0].replace(/[<>&"]/g, '');
+      $('bkDoneH').textContent = 'Thanks, ' + first + '! Request sent.';
+      $('bkDoneP').textContent = 'You asked for ' + when + '. We’ll text you at ' + phone + ' to confirm the time and give you the price.';
+      show(5);
+      window._uploadedFiles = []; renderFileList();
+    } catch (e) {
+      msg('bkSendMsg', 'That didn’t go through. Please call or text (507) 298-1179.', 'err');
+    }
+    btn.disabled = false; btn.textContent = 'Request this time';
+  });
+
+  // arriving from a homepage ZIP box (/book?zip=55044): fill it in and go straight to the days
+  var qz = (new URLSearchParams(location.search).get('zip') || '').replace(/\D/g, '').slice(0, 5);
+  if (qz) { $('bkZip').value = qz; if (checkZip() && st.town) show(2); }   // outside the usual area: stay on step 1 so they see the note
+});

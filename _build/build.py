@@ -190,7 +190,7 @@ def seo(slug, p):
                 "Junk removal partner for south metro realtors & property managers. 10% off whole-house cleanouts, priority scheduling, before/after photos.")
     if p["kind"] == "home":
         t = _fit(["Same-Day Junk Removal, South Metro MN | Wood’s Waste", "Junk Removal South Metro MN | Wood’s Waste"], 60)
-        d = f"Local junk removal in Farmington, Lakeville, Apple Valley & the south metro. Same-day pickup from $199, we do all the lifting. {RATING}★ on Google."
+        d = f"Local, owner-run junk removal in Farmington, Lakeville, Apple Valley & the south metro. Check availability online. Same-day pickup, {RATING}★ on Google."
     elif p["kind"] == "city":
         c = p["place"]
         t = _fit([f"Junk Removal {c}, MN | Same-Day from $199 | Wood’s Waste", f"Junk Removal {c}, MN | From $199 | Wood’s Waste",
@@ -787,38 +787,177 @@ def zone_map_html():
 </script>'''
 
 
+# ── 12-16 CLEAN REDESIGN (homepage + /book). His call: "they have a check availability feature … dont do pricing or locations on the
+# website and they look a lot cleaner". The homepage shows no prices, zones or town chips; town pages are still built (Google ranks them)
+# and are linked only from the footer. The main action on the homepage is "Check availability" → /book?zip=…
+BOOK_ZIPS = json.load(open(os.path.join(ROOT, "_build", "zips.json")))   # ZIP → nearest served town slug (ZIP centroid ≤7 mi from a town we have a page for; zippopotam.us, 12-16)
+
+
+def header_clean(book=False):
+    nav = '' if book else ('<nav class="nav-links" id="navLinks"><a href="/#services">Services</a><a href="/#how">How it works</a>'
+                           '<a href="/#reviews">Reviews</a><a href="/#faq">FAQ</a></nav>')
+    cta = '' if book else '<a class="btn btn-green" href="/book">Check availability</a>'
+    ham = '' if book else '<button class="ham" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>'
+    cls = "top top-book" if book else "top"
+    return f'''
+<header class="{cls}" id="nav">
+  <div class="wrap">
+    <a href="/" class="brand" aria-label="Wood's Waste home"><img src="/logo.PNG" alt="Wood's Waste" width="141" height="30"></a>
+    {nav}
+    <div class="top-cta"><a class="top-phone" href="{TEL}">{PHONE}</a>{cta}</div>
+    {ham}
+  </div>
+</header>'''
+
+
+def zipform(fid="zf"):
+    """ZIP box + Check availability. Works without JavaScript too: a plain GET to /book?zip=…"""
+    return f'''<form class="zf" action="/book" method="get" id="{fid}">
+        <label class="zf-in"><span class="sr">ZIP code</span>{I_PIN}<input name="zip" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{{5}}" maxlength="5" placeholder="Enter your ZIP code" required></label>
+        <button class="btn btn-green" type="submit">Check availability</button>
+      </form>'''
+
+
+SMS_JS = '''<script>
+  (function () {
+    var ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    var href = 'sms:+15072981179' + (ios ? '&' : '?') + 'body=' + encodeURIComponent('Hi! Junk removal quote, photos attached:');
+    document.querySelectorAll('.sms-link').forEach(function (a) { a.href = href; });
+  })();
+</script>'''
+
+
+def foot_clean():
+    near = [a for a in ALL_AREAS if zone_of(a[0]) <= 1][:10]
+    towns = "".join(f'<a href="/{s}">{n}</a>' for s, n, _ in near)
+    return f'''
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><img class="foot-logo" src="/logo.PNG" alt="Wood's Waste"><p>Local, owner-operated junk removal out of Farmington, MN.</p>
+        <p style="margin-top:16px"><a class="btn btn-green" href="/book">Check availability</a></p></div>
+      {FOOT_SVC}
+      <div><h4>Service area</h4>{towns}</div>
+      <div><h4>Contact</h4><a href="{TEL}">{PHONE}</a><a class="sms-link" href="{SMS}">Text us a photo</a><a href="{GOOGLE}" target="_blank" rel="noopener">Google reviews</a></div>
+    </div>
+    <div class="foot-bottom"><span>© <span id="year">2026</span> Wood’s Waste · Farmington, MN</span><span><a href="/realtors" style="color:inherit">For realtors &amp; property managers</a> · <a href="/privacy" style="color:inherit">Privacy</a></span></div>
+  </div>
+</footer>
+<script src="/script.js?v={JS_V}"></script>
+''' + SMS_JS
+
+
 def build_home(p):
     src = open(os.path.join(ROOT, "_build", "home.html")).read()
-    lb = p["ld"][0]
-    lb["hasOfferCatalog"] = {"@type": "OfferCatalog", "name": "Junk removal by load size", "itemListElement": [
-        {"@type": "Offer", "name": f"{n} ({yd})", "price": pr.strip("$"), "priceCurrency": "USD",
-         "itemOffered": {"@type": "Service", "name": f"Junk removal, {n.lower()}"}} for _, n, yd, _, pr in TIERS]}
     body = src[src.index("<body>") + len("<body>"):]
-    body = body.replace('="../', '="/').replace("href=\"../", "href=\"/")
-    body = re.sub(r'href="/([a-z-]+)\.html"', r'href="/\1"', body)
-    body = body.replace('<span>Same-day junk removal · (507) 298-1179</span>', '<span><a href="/realtors" style="color:inherit">For realtors &amp; property managers</a> · <a href="/pro" style="color:inherit">For junk-removal operators</a> · <a href="/privacy" style="color:inherit">Privacy</a></span>')
-    body = body.replace('<a class="svc reveal" href="#quote">', '<a class="svc reveal" href="/estate-cleanout">').replace('<span class="more">Get a quote →</span>', '<span class="more">Learn more →</span>')
-    more = "".join(f'<a href="/{k}">{n}</a>' for k, n, _, _ in MORE_SERVICES if k != "estate-cleanout")
-    body = body.replace('</div>\n  </div>\n</section>\n\n<section class="sec sec-sand" id="work">',
-                        f'</div>\n    <div class="areas svc-more reveal"><span>Also:</span>{more}</div>\n  </div>\n</section>\n\n<section class="sec sec-sand" id="work">', 1)
-    body = re.sub(r'<div><h4>Services</h4>.*?</div>', FOOT_SVC, body, count=1, flags=re.S)
-    body = re.sub(r'<section class="sec sec-sand" id="pricing">.*?</section>', lambda _: pricing().strip(), body, count=1, flags=re.S)
-    home_areas = areas("Where we work", "Our truck and the dump are in Lakeville, so travel is free in the home area. Tap a town to see its travel fee.", ALL_AREAS)
-    home_areas = home_areas.replace('<div class="areas reveal">', zone_map_html() + '\n    <div class="areas reveal">', 1)
-    body = re.sub(r'<section class="sec" id="areas">.*?</section>', lambda _: home_areas.strip(), body, count=1, flags=re.S)
-    body = re.sub(r'<div class="rev-grid">.*?</div>\s*<p style="margin-top:26px"', '<div class="rev-grid">' + "".join(rev_card(r) for r in REVIEWS[:6]) + '</div>\n    <p style="margin-top:26px"', body, count=1, flags=re.S)
+    body = (body.replace("[[HEADER]]", header_clean()).replace("[[ZIPFORM]]", zipform("zf")).replace("[[ZIPFORM2]]", zipform("zf2"))
+                .replace("[[REVIEWS]]", "".join(rev_card(r) for r in REVIEWS[:3])).replace("[[FOOT]]", foot_clean()))
     faq_items = [(html.unescape(re.sub(r"<[^>]+>", "", q)), html.unescape(re.sub(r"<[^>]+>", "", a)))
                  for q, a in re.findall(r"<details><summary>(.*?)</summary><p>(.*?)</p></details>", body, re.S)]
     p["faq_final"] = faq_items
-    body = body.replace("[[OFFER_P]]", f'<p class="hx-offer">{OFFER}</p>' if OFFER else "")
+    lb = p["ld"][0]
+    lb.pop("hasOfferCatalog", None)       # 12-16: no prices on the page, so none in the structured data either
+    lb.pop("priceRange", None)
     # structured data: no breadcrumb on the homepage (it pointed at sections that don't exist), no site search (there isn't one)
     p["ld"] = [d for d in p["ld"] if not (isinstance(d, dict) and d.get("@type") == "BreadcrumbList")]
     for d in p["ld"]:
         if isinstance(d, dict) and d.get("@type") == "WebSite":
             d.pop("potentialAction", None)
     lb["description"] = ("Owner-operated junk removal out of Farmington, MN, serving the Twin Cities south metro: furniture, appliances, "
-                         "garage, basement and estate cleanouts, and construction debris. Load pricing from $199.")
+                         "garage, basement and estate cleanouts, and construction debris. Same-day pickup often available.")
     return head(p, "index") + body
+
+
+def build_book():
+    """/book: the check-availability flow. ZIP → day + arrival window → what's going → name and phone. Sends the same payload as the
+    quote form (Apps Script), with date = YYYY-MM-DD and time = the window start, so windows booked here come back from ?date= as taken."""
+    p = {"title": "Check Availability | Wood’s Waste Junk Removal", "ld": [], "faq_final": [], "metas": [
+        '<meta name="description" content="Pick a day and arrival window for junk removal with Wood’s Waste. We text you to confirm the time and give you the price before we start.">',
+        '<link rel="canonical" href="https://woodswastemn.com/book">', '<meta name="robots" content="noindex, follow">',
+        '<meta property="og:title" content="Check Availability | Wood’s Waste">', '<meta name="theme-color" content="#ffffff">']}
+    towns = {s: n for s, n, _ in ALL_AREAS}
+    zips = {z: towns.get(s, s) for z, s in BOOK_ZIPS["zips"].items()}
+    body = f'''{header_clean(book=True)}
+<main id="top" class="bk-main">
+  <div class="wrap bk-grid">
+    <div class="bk-card" id="bookFlow">
+      <div class="bk-prog" aria-hidden="true"><span id="bkBar"></span></div>
+      <p class="bk-count" id="bkCount">Step 1 of 4</p>
+      <p class="bk-where" id="bkWhere" hidden>{I_PIN}<span id="bkWhereT"></span> <button type="button" id="bkChange">Change</button></p>
+
+      <section class="bk-step" data-s="1">
+        <h1>Where’s the pickup?</h1>
+        <p class="bk-help">Enter the ZIP code where the junk is.</p>
+        <label class="zf-in bk-zip"><span class="sr">ZIP code</span>{I_PIN}<input id="bkZip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="ZIP code"></label>
+        <p class="bk-msg" id="bkZipMsg" role="status"></p>
+        <div class="bk-nav"><button type="button" class="btn btn-green" data-next>Continue</button></div>
+      </section>
+
+      <section class="bk-step" data-s="2" hidden>
+        <h2>Pick a day</h2>
+        <div class="bk-days" id="bkDays" role="radiogroup" aria-label="Day"></div>
+        <h3 class="bk-sub">Arrival window</h3>
+        <div class="bk-wins" id="bkWins" role="radiogroup" aria-label="Arrival window"><p class="bk-help">Pick a day first.</p></div>
+        <p class="bk-msg" id="bkWhenMsg" role="status"></p>
+        <div class="bk-nav"><button type="button" class="btn btn-line" data-back>Back</button><button type="button" class="btn btn-green" data-next>Continue</button></div>
+      </section>
+
+      <section class="bk-step" data-s="3" hidden>
+        <h2>What needs to go?</h2>
+        <div class="field"><label for="bkItems">A quick list is fine</label><textarea class="input" id="bkItems" rows="3" placeholder="e.g. couch, 2 mattresses, half the garage"></textarea></div>
+        <div class="field">
+          <div class="field-head"><label>Photos</label><span class="opt">Optional, helps us price it</span></div>
+          <div class="drop" id="dropZone" onclick="document.getElementById('fileInput').click()" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');handleFiles(event.dataTransfer.files)">
+            <div class="drop-ic">＋</div><p>Tap to add photos</p>
+          </div>
+          <input type="file" id="fileInput" multiple accept="image/*,.heic,.heif" hidden onchange="handleFiles(this.files)">
+          <div class="file-list" id="fileList"></div>
+        </div>
+        <p class="bk-msg" id="bkItemsMsg" role="status"></p>
+        <div class="bk-nav"><button type="button" class="btn btn-line" data-back>Back</button><button type="button" class="btn btn-green" data-next>Continue</button></div>
+      </section>
+
+      <section class="bk-step" data-s="4" hidden>
+        <h2>Where should we text you?</h2>
+        <div class="row2">
+          <div class="field"><label for="bkName">Name</label><input class="input" id="bkName" autocomplete="name" placeholder="Jane Smith"></div>
+          <div class="field"><label for="bkPhone">Mobile number</label><input class="input" type="tel" id="bkPhone" autocomplete="tel" placeholder="(507) 555-0100"></div>
+        </div>
+        <div class="field"><div class="field-head"><label for="bkStreet">Street address</label><span class="opt">Optional</span></div><input class="input" id="bkStreet" autocomplete="street-address" placeholder="123 Main St"></div>
+        <p class="bk-msg" id="bkSendMsg" role="status"></p>
+        <div class="bk-nav"><button type="button" class="btn btn-line" data-back>Back</button><button type="button" class="btn btn-green" id="bkSend">Request this time</button></div>
+        <p class="fine">We’ll only use your number to text you about this pickup.</p>
+      </section>
+
+      <section class="bk-step bk-done" data-s="5" hidden>
+        <div class="form-done-ic">✓</div>
+        <h2 id="bkDoneH">Request sent</h2>
+        <p id="bkDoneP"></p>
+        <p class="bk-help">Need to change something? <a href="{TEL}">Call</a> or <a class="sms-link" href="{SMS}">text {PHONE}</a>.</p>
+      </section>
+    </div>
+
+    <aside class="bk-side">
+      <div class="bk-sum">
+        <h3>Your pickup</h3>
+        <dl><dt>Where</dt><dd id="sumWhere">–</dd><dt>When</dt><dd id="sumWhen">–</dd></dl>
+      </div>
+      <ul class="bk-trust">
+        <li>{CHECK}No obligation. You get the price before we start</li>
+        <li>{CHECK}We do all the lifting, loading and cleanup</li>
+        <li>{CHECK}Two local brothers, not a call center</li>
+      </ul>
+      <p class="bk-help">Rather talk? <a href="{TEL}">{PHONE}</a></p>
+    </aside>
+  </div>
+</main>
+<script>window.WW_ZIPS = {json.dumps(zips, separators=(",", ":"))};</script>
+<script src="/script.js?v={JS_V}"></script>
+''' + SMS_JS + '''
+</body>
+</html>
+'''
+    return head(p, "book") + body
 
 
 def build_privacy():
@@ -1011,6 +1150,7 @@ def main():
         out = out.replace('<svg class="truck" viewBox="0 0 124 66"', '<svg class="truck" width="150" height="80" viewBox="0 0 124 66"')
         open(os.path.join(ROOT, slug + ".html"), "w").write(out)
         n += 1; built.append(slug)
+    open(os.path.join(ROOT, "book.html"), "w").write(build_book().replace('<svg viewBox="0 0 24 24"', '<svg width="24" height="24" viewBox="0 0 24 24"')); n += 1
     priv = build_privacy().replace("FOOT_SVC_SLOT", FOOT_SVC).replace('<svg viewBox="0 0 24 24"', '<svg width="24" height="24" viewBox="0 0 24 24"')
     open(os.path.join(ROOT, "privacy.html"), "w").write(priv); n += 1
     sitemap(["index"] + [s for s in built if C[s]["kind"] in ("service", "partner")] + [s for s in built if C[s]["kind"] == "city"] + ["privacy"])
