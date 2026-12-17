@@ -139,7 +139,7 @@ TIER_GUIDE = "As a guide: about $259 for a quarter load, $399 for a half, $539 f
 ZONES = [  # name, max route miles, fee small (<½), ½ load, ¾ load, full+
     ("Home area", 27, 0, 0, 0, 0), ("Zone 2", 40, 89, 59, 39, 0), ("Zone 3", 56.5, 139, 99, 69, 49),
     ("Zone 4", 68, 169, 129, 99, 79), ("Zone 5", 999, 229, 179, 149, 119)]   # 11-20: far zones keep a fee even on full loads (drive cost is the same)
-ZONE_COLORS = ["#178a63", "#7cc4a4", "#f2c14e", "#ef8a3c", "#d64545"]
+ZONE_COLORS = ["#127a58", "#7cc4a4", "#f2c14e", "#ef8a3c", "#d64545"]
 ROUTES = {r["slug"]: r for r in json.load(open(os.path.join(ROOT, "_build", "route_miles.json")))}
 
 
@@ -170,7 +170,7 @@ def truck(frac):
     w = 70 * frac; x0 = 80 - w
     lines = "".join(f'<line x1="{x}" y1="9" x2="{x}" y2="45" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>' for x in (24, 42, 60) if x > x0)
     return ('<svg class="truck" viewBox="0 0 124 66" aria-hidden="true"><rect x="4" y="6" width="78" height="42" rx="4" fill="#fff" stroke="#121212" stroke-width="3"/>'
-            f'<rect x="{x0:.1f}" y="9" width="{w:.1f}" height="36" rx="2" fill="#178a63"/>{lines}'
+            f'<rect x="{x0:.1f}" y="9" width="{w:.1f}" height="36" rx="2" fill="#127a58"/>{lines}'
             '<path d="M84 18h18l12 14v16H84z" fill="#121212"/><path d="M89 22h11l8 9H89z" fill="#cfe9dd"/><rect x="2" y="47" width="114" height="5" rx="2" fill="#121212"/>'
             '<circle cx="24" cy="55" r="8" fill="#121212"/><circle cx="24" cy="55" r="3" fill="#fff"/><circle cx="98" cy="55" r="8" fill="#121212"/><circle cx="98" cy="55" r="3" fill="#fff"/></svg>')
 
