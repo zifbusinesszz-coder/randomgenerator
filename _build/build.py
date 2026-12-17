@@ -193,20 +193,20 @@ def seo(slug, p):
         d = f"Local, owner-run junk removal in Farmington, Lakeville, Apple Valley & the south metro. Check availability online. Same-day pickup, {RATING}★ on Google."
     elif p["kind"] == "city":
         c = p["place"]
-        t = _fit([f"Junk Removal {c}, MN | Same-Day from $199 | Wood’s Waste", f"Junk Removal {c}, MN | From $199 | Wood’s Waste",
-                  f"Junk Removal {c}, MN | Same-Day from $199", f"Junk Removal {c}, MN | From $199"], 60)
-        d = _fit([f"Same-day junk removal in {c}, MN from $199. Furniture, appliances, garage & estate cleanouts. We do all the lifting. {RATING}★ on Google. Text a photo.",
-                  f"Same-day junk removal in {c}, MN from $199. Furniture, appliances & cleanouts. We do all the lifting. {RATING}★ on Google. Text a photo.",
-                  f"Same-day junk removal in {c}, MN from $199. We do all the lifting. {RATING}★ on Google. Text a photo for a price."], 155)
+        t = _fit([f"Junk Removal {c}, MN | Same-Day Pickup | Wood’s Waste", f"Junk Removal {c}, MN | Same-Day | Wood’s Waste",
+                  f"Junk Removal {c}, MN | Wood’s Waste", f"Junk Removal {c}, MN"], 60)
+        d = _fit([f"Same-day junk removal in {c}, MN. Furniture, appliances, garage & estate cleanouts. We do all the lifting. {RATING}★ on Google. Book online.",
+                  f"Same-day junk removal in {c}, MN. Furniture, appliances & cleanouts. We do all the lifting. {RATING}★ on Google. Book online.",
+                  f"Same-day junk removal in {c}, MN. We do all the lifting. {RATING}★ on Google. Check availability online."], 155)
     else:
         short = html.unescape(p.get("short") or OLD_SHORT.get(slug) or SVC[slug]["name"])
         sent = html.unescape(SVC[slug]["name"])
-        t = _fit([f"{short} Twin Cities, MN | From $199 | Wood’s Waste", f"{short} Twin Cities | From $199 | Wood’s Waste",
-                  f"{short} MN | From $199 | Wood’s Waste", f"{short} MN | Wood’s Waste"], 60)
+        t = _fit([f"{short} Twin Cities, MN | Same-Day | Wood’s Waste", f"{short} Twin Cities | Wood’s Waste",
+                  f"{short} MN | Wood’s Waste", f"{short} MN"], 60)
         what = SVC_DESC.get(slug, "")
-        d = _fit([f"{sent} across the south metro from $199. {what} Same-day pickup, we do all the lifting. {RATING}★ on Google.",
-                  f"{sent} across the south metro from $199. {what} Same-day, we do the lifting.",
-                  f"{sent} across the south metro from $199. Same-day pickup, we do all the lifting. {RATING}★ on Google."], 155)
+        d = _fit([f"{sent} across the south metro. {what} Same-day pickup, we do all the lifting. {RATING}★ on Google. Book online.",
+                  f"{sent} across the south metro. {what} Same-day pickup, we do all the lifting. {RATING}★ on Google.",
+                  f"{sent} across the south metro. Same-day pickup, we do all the lifting. {RATING}★ on Google. Book online."], 155)
     return t, d
 
 
@@ -560,18 +560,30 @@ FOOT = f'''
 '''
 
 
+# 12-16 clean redesign: no dollar amounts anywhere on town/service pages. Cost questions get a plain answer, the price comes by text.
+PRICE_ANS = ("It depends on how much room your stuff takes up in our truck. Add photos when you check availability, or text them to us, and we "
+             "text you the exact price before we head out. No obligation. Items the dump charges extra for, like mattresses, couches and Freon appliances, "
+             "are included in your quote.")
+HEAVY_NP = "Heavy materials like concrete, brick, dirt, rock, shingles and tile are priced by weight, so they’re quoted per job."
+
+
+def travel_np(slug, city):
+    return (f"{city} is in our home area, so there’s no travel charge." if zone_of(slug) == 0
+            else f"{city} is a bit farther from our base, so your quote includes a small travel charge.")
+
+
 def fix_faq(slug, p, city=None):
     out = []
     for q, a in p["faq"]:
         ql = q.lower()
         if ("cost" in ql or "price" in ql) and p["kind"] == "city":
-            a = f"Our minimum pickup in {city} is $199 for a single item or small load. Bigger jobs are priced by how much truck space your load takes. {TIER_GUIDE} {travel_line(slug, city)} {FEE_NOTE} {HEAVY} {HAZ_CLEAN}"
+            a = f"{PRICE_ANS} {travel_np(slug, city)} {HEAVY_NP} {HAZ_CLEAN}"
         elif ("cost" in ql or "price" in ql) and p["kind"] == "service":
-            a = re.sub(r"\s*Call or text( us)?( \(507\) 298-1179)? for a (fast|quick) estimate\.?", "", a).strip()
-            a = f"{a} {TIER_GUIDE} {FEE_NOTE} {HEAVY} {HAZ_CLEAN}"
+            a = f"{PRICE_ANS} {HEAVY_NP} {HAZ_CLEAN}"
         elif q.startswith("What items do you take"):
             a = f"Almost everything: furniture, appliances, mattresses, electronics, construction debris, yard waste (spring to mid-November), garage contents and general clutter. {NO_HAZ} {HAZ_CLEAN}"
         a = a.replace("appliances, paint cans, scrap wood", "appliances, scrap wood")
+        a = re.sub(r",? (usually|most are) an? \$50–\$70 add-on each,? included in your quote", ", and that’s included in your quote", a)
         out.append((q, a))
     return out
 
@@ -627,9 +639,8 @@ def city_extras(slug, p, city):
 <section class="sec sec-sand" id="popular">
   <div class="wrap">
     <div class="sec-head reveal"><span class="eyebrow">Popular in {esc(city)}</span><h2>Junk removal services in {esc(city)}</h2>
-      <p class="lede">Every job is priced by truck space, with the full price before we start.</p></div>
+      <p class="lede">Send photos and we text you the exact price before we head out.</p></div>
     <div class="pop-grid">{cards}</div>
-    <div class="local-card reveal" style="margin-top:22px"><h3>Good to know in {esc(city)}</h3><ul>{facts_html}</ul></div>
   </div>
 </section>'''
     extra_faq = []
@@ -653,8 +664,8 @@ def build_city(slug, p):
   <div class="wrap about">
     <div class="reveal"><span class="eyebrow">{esc(city)}, MN</span><h2 style="margin-top:12px">{esc(intro["h2"])}</h2>{paras}</div>
     <div class="local-card reveal"><h3>Why {esc(city)} chooses us</h3>{why_p}
-      <ul><li>{CHECK}Owner-operated out of Farmington</li><li>{CHECK}Upfront price before we start</li><li>{CHECK}We donate &amp; recycle what we can</li></ul>
-      <a class="btn btn-green" href="#quote">Get a free quote</a></div>
+      <ul><li>{CHECK}Owner-operated out of Farmington</li><li>{CHECK}Exact price by text before we head out</li><li>{CHECK}We donate &amp; recycle what we can</li></ul>
+      <a class="btn btn-green" href="/book">Check availability</a></div>
   </div>
 </section>'''
     o = p.get("options")   # optional per-town "your options for big items" block (content.json)
@@ -677,14 +688,14 @@ def build_city(slug, p):
     <div class="areas reveal">{chips}</div>
   </div>
 </section>'''
-    h1 = f"Junk removal in {esc(city)}, MN.<br><em>Gone today.</em>"
+    h1 = f"<span>Junk removal in</span> <span>{esc(city)}, MN.</span> <em>Gone today.</em>"
     lede = f"Local, owner-run junk removal for {esc(city)}. Furniture, appliances, garages and full cleanouts. We do all the lifting."
-    band_ = [BAND_PRICE, BAND_SAME, travel_item(slug, esc(city))]
-    return (head(p, slug) + topbar() + hero(f"Junk removal · {esc(city)}, MN", h1, lede, band=band_) + local
-            + opts_html + pop_sec
-            + work(["garage", "curb"]) + pricing() + STEPS + reviews(slug)
-            + faq(f"Junk removal in {esc(city)}: common questions", p["faq_final"]) + near_html + quote(f" in {esc(city)}")
-            + band(f"Serving {esc(city)} and the south metro. Text a photo and get a price today.") + FOOT)
+    # 12-16 clean: no price band, pricing section, travel table or town-chip section. Nearby towns move to the footer.
+    return (head(p, slug) + header_clean() + hero_clean(h1, lede) + local
+            + opts_html + pop_sec + STEPS_CLEAN
+            + work(["garage", "curb"]) + reviews(slug)
+            + faq(f"Junk removal in {esc(city)}: common questions", p["faq_final"])
+            + cta_clean() + foot_clean(near[:12], "Nearby towns"))
 
 
 AREA_NAMES = [n for _, n, _ in ALL_AREAS] if "ALL_AREAS" in globals() else []
@@ -697,8 +708,7 @@ def service_ld(slug, p):
     return {"@context": "https://schema.org", "@type": "Service", "name": nm, "serviceType": nm,
             "provider": {"@type": "LocalBusiness", "@id": "https://woodswastemn.com/#business", "name": "Wood’s Waste", "telephone": "+1-507-298-1179"},
             "areaServed": areas_, "url": f"https://woodswastemn.com/{slug}",
-            "description": seo(slug, p)[1],
-            "offers": {"@type": "AggregateOffer", "priceCurrency": "USD", "lowPrice": "199", "highPrice": "779", "offerCount": "5"}}
+            "description": seo(slug, p)[1]}
 
 
 def new_service_content(slug):
@@ -731,20 +741,19 @@ def build_service(slug, p):
     <div class="reveal"><span class="eyebrow">{s["name"]}</span><h2 style="margin-top:12px">{esc(intro["h2"])}</h2>{paras}</div>
     <div class="local-card reveal"><h3>What we take</h3>
       {f'<p class="take-note"><b>{s["season"]}</b></p>' if s.get("season") else ""}<ul class="take">{items}</ul>
-      <p class="take-note">{"<sup>*</sup>Extra disposal fee, usually a $50–$70 add-on each, included in your quote. " if has_fee else ""}{NO_HAZ} {HAZ_CLEAN}</p>
-      <a class="btn btn-green" href="#quote">Get a free quote</a></div>
+      <p class="take-note">{"<sup>*</sup>The dump charges extra for these, and that’s included in your quote. " if has_fee else ""}{NO_HAZ} {HAZ_CLEAN}</p>
+      <a class="btn btn-green" href="/book">Check availability</a></div>
   </div>
 </section>'''
-    h1 = esc(p["h1"].rstrip(".")) + (".<br><em>Back in spring.</em>" if s.get("season") else ".<br><em>Gone today.</em>")
+    h1 = "<span>" + esc(p["h1"].rstrip(".")) + ".</span> " + ("<em>Back in spring.</em>" if s.get("season") else "<em>Gone today.</em>")
     lede = f"{s['name']} across Farmington, Lakeville, Apple Valley and the south metro. We do all the lifting, usually the same day."
     if s.get("season"): lede += " " + s["season"].replace("Heads up: we", "We")
-    return (head(p, slug) + topbar() + hero(f"{s['name']} · South Metro MN", h1, lede, s["pair"], offer="" if s.get("season") else None) + take
-            + work([s["pair"]] + [x for x in ("garage", "curb", "lot", "yard") if x != s["pair"]][:1]) + pricing(s.get("heavy", ""))
-            + STEPS + reviews(slug)
+    # 12-16 clean: no price band, pricing section or town-chip section
+    return (head(p, slug) + header_clean() + hero_clean(h1, lede, s["pair"]) + take + STEPS_CLEAN
+            + work([s["pair"]] + [x for x in ("garage", "curb", "lot", "yard") if x != s["pair"]][:1]) + reviews(slug)
             + faq(f"{s['name']}: common questions", p["faq_final"])
-            + services("We haul everything else too", "One call covers the whole job.", skip=slug)
-            + areas("Serving the south metro &amp; beyond", "Home base is Farmington. We’re in these towns every week.", ALL_AREAS)
-            + quote(offer=not s.get("season")) + band() + FOOT)
+            + services("We haul everything else too", "One visit covers the whole job.", skip=slug)
+            + cta_clean() + foot_clean())
 
 
 def zone_map_html():
@@ -827,8 +836,8 @@ SMS_JS = '''<script>
 </script>'''
 
 
-def foot_clean():
-    near = [a for a in ALL_AREAS if zone_of(a[0]) <= 1][:10]
+def foot_clean(near=None, title="Service area"):
+    near = near or [a for a in ALL_AREAS if zone_of(a[0]) <= 1][:10]
     towns = "".join(f'<a href="/{s}">{n}</a>' for s, n, _ in near)
     return f'''
 <footer class="foot">
@@ -837,7 +846,7 @@ def foot_clean():
       <div><img class="foot-logo" src="/logo.PNG" alt="Wood's Waste"><p>Local, owner-operated junk removal out of Farmington, MN.</p>
         <p style="margin-top:16px"><a class="btn btn-green" href="/book">Check availability</a></p></div>
       {FOOT_SVC}
-      <div><h4>Service area</h4>{towns}</div>
+      <div><h4>{title}</h4>{towns}</div>
       <div><h4>Contact</h4><a href="{TEL}">{PHONE}</a><a class="sms-link" href="{SMS}">Text us a photo</a><a href="{GOOGLE}" target="_blank" rel="noopener">Google reviews</a></div>
     </div>
     <div class="foot-bottom"><span>© <span id="year">2026</span> Wood’s Waste · Farmington, MN</span><span><a href="/realtors" style="color:inherit">For realtors &amp; property managers</a> · <a href="/privacy" style="color:inherit">Privacy</a></span></div>
@@ -845,6 +854,57 @@ def foot_clean():
 </footer>
 <script src="/script.js?v={JS_V}"></script>
 ''' + SMS_JS
+
+
+def hero_clean(h1_html, lede, pair=None):
+    """Town/service page top, same look as the homepage: headline, one line, ZIP box, rating. Photo = the brothers or a before/after pair."""
+    if pair:
+        k = PAIRS[pair][0]
+        photo = f'''<figure class="ch-photo ch-pair" aria-label="A real job: before and after">
+      <div><img src="/img/jobs/{k}-before.jpg" alt="{PAIRS[pair][3]}" fetchpriority="high"><span class="tag">Before</span></div>
+      <div><img src="/img/jobs/{k}-after.jpg" alt="{PAIRS[pair][4]}"><span class="tag after">After</span></div>
+    </figure>'''
+    else:
+        photo = '''<figure class="ch-photo"><picture><source type="image/webp" srcset="/img/team-hero.webp">
+      <img src="/img/team-hero.jpg" width="1195" height="625" alt="Griffin and Gavin, the brothers who own Wood’s Waste, in Wood’s Waste shirts" fetchpriority="high"></picture></figure>'''
+    return f'''
+<main id="top">
+<section class="ch" aria-labelledby="ch-title">
+  <div class="wrap ch-grid">
+    <div class="ch-copy">
+      <h1 id="ch-title">{h1_html}</h1>
+      <p class="ch-sub">{lede}</p>
+      {zipform("zf")}
+      <ul class="ch-proof"><li><a href="#reviews"><span class="stars" aria-hidden="true">★★★★★</span> <b>[[RATING]]</b> on Google · [[NREV]] reviews</a></li><li>Same-day pickup often available</li></ul>
+    </div>
+    {photo}
+  </div>
+</section>'''
+
+
+STEPS_CLEAN = '''
+<section class="sec" id="how">
+  <div class="wrap">
+    <div class="sec-head center reveal"><h2>Junk gone in three steps</h2></div>
+    <div class="steps">
+      <div class="step reveal"><div class="n">1</div><h3>Pick a time</h3><p>Enter your ZIP, pick a day and arrival window, and add a few photos. It takes about a minute.</p></div>
+      <div class="step reveal"><div class="n">2</div><h3>Get your price by text</h3><p>We price it from your photos and text you the exact price and your time before we head out.</p></div>
+      <div class="step reveal"><div class="n">3</div><h3>Point, and it’s gone</h3><p>We do all the lifting and loading, then sweep up. Usable stuff gets donated.</p></div>
+    </div>
+  </div>
+</section>'''
+
+
+def cta_clean(title="Ready to get your space back?"):
+    return f'''
+<section class="cta" id="quote" aria-labelledby="cta-title">
+  <div class="wrap cta-in reveal">
+    <h2 id="cta-title">{title}</h2>
+    {zipform("zf2")}
+    <p class="cta-alt">Rather text? Send a photo to <a class="sms-link" href="{SMS}">{PHONE}</a>.</p>
+  </div>
+</section>
+</main>'''
 
 
 def build_home(p):
@@ -872,7 +932,7 @@ def build_book():
     """/book: the check-availability flow. ZIP → day + arrival window → what's going → name and phone. Sends the same payload as the
     quote form (Apps Script), with date = YYYY-MM-DD and time = the window start, so windows booked here come back from ?date= as taken."""
     p = {"title": "Check Availability | Wood’s Waste Junk Removal", "ld": [], "faq_final": [], "metas": [
-        '<meta name="description" content="Pick a day and arrival window for junk removal with Wood’s Waste. We text you to confirm the time and give you the price before we start.">',
+        '<meta name="description" content="Pick a day and arrival window for junk removal with Wood’s Waste. We text you the price from your photos and confirm the time before we head out.">',
         '<link rel="canonical" href="https://woodswastemn.com/book">', '<meta name="robots" content="noindex, follow">',
         '<meta property="og:title" content="Check Availability | Wood’s Waste">', '<meta name="theme-color" content="#ffffff">']}
     towns = {s: n for s, n, _ in ALL_AREAS}
@@ -904,9 +964,10 @@ def build_book():
 
       <section class="bk-step" data-s="3" hidden>
         <h2>What needs to go?</h2>
+        <p class="bk-help">We price every job from photos before pickup day, so we know what size truck to bring. A few wide shots are perfect.</p>
         <div class="field"><label for="bkItems">A quick list is fine</label><textarea class="input" id="bkItems" rows="3" placeholder="e.g. couch, 2 mattresses, half the garage"></textarea></div>
         <div class="field">
-          <div class="field-head"><label>Photos</label><span class="opt">Optional, helps us price it</span></div>
+          <div class="field-head"><label>Photos</label><span class="opt">The fastest way to get your price</span></div>
           <div class="drop" id="dropZone" onclick="document.getElementById('fileInput').click()" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="event.preventDefault();this.classList.remove('over');handleFiles(event.dataTransfer.files)">
             <div class="drop-ic">＋</div><p>Tap to add photos</p>
           </div>
@@ -943,7 +1004,7 @@ def build_book():
         <dl><dt>Where</dt><dd id="sumWhere">–</dd><dt>When</dt><dd id="sumWhen">–</dd></dl>
       </div>
       <ul class="bk-trust">
-        <li>{CHECK}No obligation. You get the price before we start</li>
+        <li>{CHECK}No obligation. You get your exact price before we head out</li>
         <li>{CHECK}We do all the lifting, loading and cleanup</li>
         <li>{CHECK}Two local brothers, not a call center</li>
       </ul>
@@ -1072,9 +1133,9 @@ def build_partner(slug, p):
 </section>'''
     h1 = "Your listings and turnovers,<br><em>cleared fast.</em>"
     lede = "Junk removal partner for south metro realtors and property managers. Whole-house cleanouts, move-out leftovers and rental turnovers, with priority scheduling and before/after photos."
-    return (head(p, slug) + topbar() + hero("For realtors &amp; property managers", h1, lede, "curb", offer="<b>10% off</b> whole-house cleanouts for agents’ clients, and first unit cleanouts for property managers.") + offers
-            + work(["curb", "lot"]) + steps + pricing() + reviews(slug)
-            + faq("Questions from agents and property managers", p["faq_final"]) + quote(offer=False) + band("Text a few photos of the listing or unit and get a price today.") + FOOT)
+    return (head(p, slug) + header_clean() + '\n<main id="top">' + hero("For realtors &amp; property managers", h1, lede, "curb", offer="<b>10% off</b> whole-house cleanouts for agents’ clients, and first unit cleanouts for property managers.", band=[BAND_SAME, ("Priority scheduling", "Listings and turnovers get the next open slot."), ("Before &amp; after photos", "For your listing file or move-out records.")]) + offers
+            + work(["curb", "lot"]) + steps + reviews(slug)
+            + faq("Questions from agents and property managers", p["faq_final"]) + quote(offer=False) + "\n</main>" + foot_clean())
 
 
 NEW_CITIES = json.load(open(os.path.join(ROOT, "_build", "new_cities.json")))
@@ -1141,6 +1202,7 @@ def main():
         else:
             continue
         out = out.replace("FOOT_SVC_SLOT", FOOT_SVC)
+        out = out.replace("before we start", "before we head out")   # 12-16: they price from photos before pickup (the truck is rented per job)
         for a, b in (("5.0 on Google", f"{RATING} on Google"), ("<b>5.0 stars</b>", f"<b>{RATING} stars</b>"), ("13 Google reviews", f"{NREV} Google reviews"),
                      ("13 reviews on Google", f"{NREV} reviews on Google"), ('<div class="rev-score"><b>5.0</b>', f'<div class="rev-score"><b>{RATING}</b>'),
                      ("[[RATING]]", RATING), ("[[NREV]]", NREV)):

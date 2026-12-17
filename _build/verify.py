@@ -8,7 +8,7 @@ bad = collections.defaultdict(list); n = 0
 for f in sorted(glob.glob("*.html")):
     if f == "pro.html": continue
     n += 1; s = open(f).read(); o = old(f)
-    noform = f in ("index.html", "book.html", "privacy.html")     # 12-16: the clean homepage and /book have no quote form
+    noform = f != "realtors.html"     # 12-16 clean redesign: only the realtors page keeps the old quote form; everything else books at /book
     if f == "book.html":                                            # 12-16: booking flow is noindex, not in the sitemap, no FAQ
         s_chk = s.replace("noindex", "")
     else:
@@ -40,6 +40,7 @@ for f in sorted(glob.glob("*.html")):
     ids = re.findall(r'\sid="([^"]+)"', s); d = [k for k, v in collections.Counter(ids).items() if v > 1]
     if d: bad[f].append(f"dup ids {d}")
     if s.count("<h1") != 1: bad[f].append(f"h1 x{s.count('<h1')}")
+    if f not in ("realtors.html", "pro.html") and re.search(r"\$\d", re.sub(r"TVs and monitors cost \$10", "", s)): bad[f].append("shows a price: " + re.search(r".{40}\$\d.{20}", s).group(0))
     for junk in ("$150", "handle hazardous", "FOOT_SVC_SLOT", "Removal Removal", '="../', "noindex", "Book my free quote", "Preferred date"):
         if junk in (s_chk or s): bad[f].append(f"contains {junk!r}")
     for h in re.findall(r'href="(/[^"#?]*)', s):

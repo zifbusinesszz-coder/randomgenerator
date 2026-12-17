@@ -523,7 +523,10 @@ document.addEventListener('DOMContentLoaded', function () {
       wwTrack('lead');
       var first = name.split(/\s+/)[0].replace(/[<>&"]/g, '');
       $('bkDoneH').textContent = 'Thanks, ' + first + '! Request sent.';
-      $('bkDoneP').textContent = 'You asked for ' + when + '. We’ll text you at ' + phone + ' to confirm the time and give you the price.';
+      // 12-16: they price from photos before pickup day (the truck is rented per job), so no photos = we ask for some by text
+      $('bkDoneP').textContent = 'You asked for ' + when + '. ' + (files.length
+        ? 'We’ll text you at ' + phone + ' with your exact price and to confirm the time.'
+        : 'We’ll text you at ' + phone + ' to get a few photos, then send your exact price and confirm the time.');
       show(5);
       window._uploadedFiles = []; renderFileList();
     } catch (e) {
