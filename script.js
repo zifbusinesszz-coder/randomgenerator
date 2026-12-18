@@ -403,7 +403,7 @@ var WW_BOOK = {
   closed: [6],              // 12-16 his call: no Saturday pickups. Days of the week with no pickups: 0 = Sunday … 6 = Saturday, e.g. [0] for no Sundays
   skip: ['12-25', '01-01', '07-04'],   // MM-DD dates never offered (holidays)
   leadMinutes: 360,         // 12-17 his call: same-day is fine, but a window must start at least 6 hours from now (truck rental)
-  windows: [['08:00', '8–10 AM'], ['10:00', '10 AM–12 PM'], ['12:00', '12–2 PM'], ['14:00', '2–4 PM']]  // 12-17: 4–6 PM dropped, the dump closes at 4:30
+  windows: [['08:00', '8–10 AM'], ['10:00', '10 AM–12 PM'], ['12:00', '12–2 PM'], ['14:00', '2–3 PM']]  // 12-17: dump closes at 4:30, so 4–6 PM is gone and the last window is a 1-hour 2–3 PM
 };
 var WW_GAS = 'https://script.google.com/macros/s/AKfycbzGbctgjm5ekt7CFSVRzCHDxff_6X88b6mjY3yyb5gHXzTcGD5ZTtSWOYrP8-I4-IkQVw/exec';
 document.addEventListener('DOMContentLoaded', function () {
