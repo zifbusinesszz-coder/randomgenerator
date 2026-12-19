@@ -564,3 +564,39 @@ details.travel[open] .travel-scroll{margin-top:16px}
 .ch-pair div{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:14px;background:#ddd}
 .ch-pair img{width:100%;height:100%;object-fit:cover;aspect-ratio:auto}
 @media (min-width:900px){.ch-pair{border-radius:0;overflow:visible}.ch-pair div{border-radius:var(--r-lg)}}
+/* 12-19 hero refresh (homepage, town and service pages): warm background, green "We'll haul it", real before/after job with a Google review on
+   top, "rather text" line, owner avatars, service area line, then the three steps as a strip right under the hero. */
+.ch{background:#faf7f2}
+.ch h1 em{font-style:normal;color:var(--green)}
+.ch-alt{margin-top:16px;font-size:15.5px;color:var(--ink-2)}
+.ch-alt a{color:var(--green);font-weight:600;text-decoration:none;border-bottom:1.5px solid rgba(18,122,88,.3)}
+.ch-alt a:hover{border-bottom-color:var(--green)}
+.ch .ch-proof{margin-top:22px}
+.ch-owners{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14.5px;color:var(--ink-2);font-weight:500}
+.ch-av{display:flex;flex:none}
+.ch-av i{width:40px;height:40px;border-radius:50%;background:#fff url(/img/team-hero.jpg) no-repeat;background-size:300% auto;box-shadow:0 0 0 2px #faf7f2,0 0 0 3px var(--line)}
+.ch-av i:first-child{background-position:28% 6%}
+.ch-av i+i{margin-left:-10px;background-position:64% 4%}
+.ch-area{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:var(--muted)}
+.ch-area svg{width:15px;height:15px;color:var(--green);flex:none}
+.ch-job{position:relative}
+.ch-job .ch-pair div{box-shadow:0 30px 60px -34px rgba(18,18,18,.4)}
+.ch-rev{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:14px;box-shadow:0 20px 40px -22px rgba(18,18,18,.3)}
+.ch-rev .stars{color:var(--gold);font-size:14px;letter-spacing:1px}
+.ch-rev p{margin-top:6px;font-size:15px;line-height:1.45;color:var(--ink)}
+.ch-rev-src{display:block;margin-top:8px;font-size:12.5px;color:var(--muted)}
+.hsteps{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.hsteps-in{display:grid;grid-template-columns:1fr}
+.hstep{display:flex;gap:16px;align-items:flex-start;padding:18px 0}
+.hstep+.hstep{border-top:1px solid var(--line)}
+.hstep .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--green-l);color:var(--green-d);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
+.hstep h3{font-size:16.5px}
+.hstep p{margin-top:4px;font-size:14.5px;line-height:1.45;color:var(--ink-2)}
+@media (min-width:900px){
+  .ch-grid{grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:56px;padding-top:48px;padding-bottom:88px}
+  .ch h1{font-size:clamp(44px,4.4vw,64px)}
+  .ch-rev{position:absolute;left:-40px;bottom:-34px;width:330px;margin:0}
+  .hsteps-in{grid-template-columns:repeat(3,1fr)}
+  .hstep{padding:26px 28px 26px 0}
+  .hstep+.hstep{border-top:0;border-left:1px solid var(--line);padding-left:28px}
+}

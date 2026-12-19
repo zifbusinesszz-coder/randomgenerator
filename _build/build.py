@@ -691,9 +691,9 @@ def build_city(slug, p):
     h1 = f"<span>Junk removal in</span> <span>{esc(city)}, MN.</span> <em>Gone today.</em>"
     lede = f"Local, owner-run junk removal for {esc(city)}. Furniture, appliances, garages and full cleanouts. We do all the lifting."
     # 12-16 clean: no price band, pricing section, travel table or town-chip section. Nearby towns move to the footer.
-    return (head(p, slug) + header_clean() + hero_clean(h1, lede) + local
-            + opts_html + pop_sec + STEPS_CLEAN
-            + work(["garage", "curb"]) + reviews(slug)
+    return (head(p, slug) + header_clean() + hero_clean(h1, lede, "garage", f"{esc(city)} and the south metro") + local
+            + opts_html + pop_sec
+            + work(["curb", "yard"]) + reviews(slug)
             + faq(f"Junk removal in {esc(city)}: common questions", p["faq_final"])
             + cta_clean() + foot_clean(near[:12], "Nearby towns"))
 
@@ -749,7 +749,7 @@ def build_service(slug, p):
     lede = f"{s['name']} across Farmington, Lakeville, Apple Valley and the south metro. We do all the lifting, usually the same day."
     if s.get("season"): lede += " " + s["season"].replace("Heads up: we", "We")
     # 12-16 clean: no price band, pricing section or town-chip section
-    return (head(p, slug) + header_clean() + hero_clean(h1, lede, s["pair"]) + take + STEPS_CLEAN
+    return (head(p, slug) + header_clean() + hero_clean(h1, lede, s["pair"]) + take
             + work([s["pair"]] + [x for x in ("garage", "curb", "lot", "yard") if x != s["pair"]][:1]) + reviews(slug)
             + faq(f"{s['name']}: common questions", p["faq_final"])
             + services("We haul everything else too", "One visit covers the whole job.", skip=slug)
@@ -856,17 +856,13 @@ def foot_clean(near=None, title="Service area"):
 ''' + SMS_JS
 
 
-def hero_clean(h1_html, lede, pair=None):
-    """Town/service page top, same look as the homepage: headline, one line, ZIP box, rating. Photo = the brothers or a before/after pair."""
-    if pair:
-        k = PAIRS[pair][0]
-        photo = f'''<figure class="ch-photo ch-pair" aria-label="A real job: before and after">
-      <div><img src="/img/jobs/{k}-before.jpg" alt="{PAIRS[pair][3]}" fetchpriority="high"><span class="tag">Before</span></div>
-      <div><img src="/img/jobs/{k}-after.jpg" alt="{PAIRS[pair][4]}"><span class="tag after">After</span></div>
-    </figure>'''
-    else:
-        photo = '''<figure class="ch-photo"><picture><source type="image/webp" srcset="/img/team-hero.webp">
-      <img src="/img/team-hero.jpg" width="1195" height="625" alt="Griffin and Gavin, the brothers who own Wood’s Waste, in Wood’s Waste shirts" fetchpriority="high"></picture></figure>'''
+HERO_REVIEW = "“They arrived within just two hours of contacting them… they even cleaned up the area after loading everything.”"   # Google review (Cunto House), 12-19 hero
+
+
+def hero_clean(h1_html, lede, pair="garage", area="Farmington, Lakeville, Apple Valley &amp; the south metro"):
+    """12-19 hero (homepage, town and service pages): headline, one line, ZIP box, "rather text" line, rating, owners, service area.
+    Right side = a real before/after job with a Google review on top. The three steps sit as a strip right under it (id="how")."""
+    k = PAIRS[pair][0]
     return f'''
 <main id="top">
 <section class="ch" aria-labelledby="ch-title">
@@ -875,22 +871,25 @@ def hero_clean(h1_html, lede, pair=None):
       <h1 id="ch-title">{h1_html}</h1>
       <p class="ch-sub">{lede}</p>
       {zipform("zf")}
-      <ul class="ch-proof"><li><a href="#reviews"><span class="stars" aria-hidden="true">★★★★★</span> <b>[[RATING]]</b> on Google · [[NREV]] reviews</a></li><li>Same-day pickup often available</li></ul>
+      <p class="ch-alt">Rather text? <a class="sms-link" href="{SMS}">Send us a photo of the junk</a> and we’ll text back a price.</p>
+      <ul class="ch-proof"><li><a href="#reviews"><span class="stars" aria-hidden="true">★★★★★</span> <b>[[RATING]]</b> on Google · [[NREV]] reviews</a></li></ul>
+      <p class="ch-owners"><span class="ch-av" aria-hidden="true"><i></i><i></i></span>Owner-run. Griffin &amp; Gavin show up.</p>
+      <p class="ch-area">{I_PIN}Serving {area}</p>
     </div>
-    {photo}
+    <div class="ch-job">
+      <figure class="ch-pair" aria-label="A real job: before and after">
+        <div><img src="/img/jobs/{k}-before.jpg" alt="{PAIRS[pair][3]}" fetchpriority="high"><span class="tag">Before</span></div>
+        <div><img src="/img/jobs/{k}-after.jpg" alt="{PAIRS[pair][4]}"><span class="tag after">After</span></div>
+      </figure>
+      <div class="ch-rev"><span class="stars" aria-hidden="true">★★★★★</span><p>{HERO_REVIEW}</p><span class="ch-rev-src">Google review</span></div>
+    </div>
   </div>
-</section>'''
-
-
-STEPS_CLEAN = '''
-<section class="sec" id="how">
-  <div class="wrap">
-    <div class="sec-head center reveal"><h2>Junk gone in three steps</h2></div>
-    <div class="steps">
-      <div class="step reveal"><div class="n">1</div><h3>Pick a time</h3><p>Enter your ZIP, pick a day and arrival window, and add a few photos. It takes about a minute.</p></div>
-      <div class="step reveal"><div class="n">2</div><h3>Get your price by text</h3><p>We price it from your photos and text you the exact price and your time before we head out.</p></div>
-      <div class="step reveal"><div class="n">3</div><h3>Point, and it’s gone</h3><p>We do all the lifting and loading, then sweep up. Usable stuff gets donated.</p></div>
-    </div>
+</section>
+<section class="hsteps" id="how" aria-label="How it works">
+  <div class="wrap hsteps-in">
+    <div class="hstep"><div class="n">1</div><div><h3>Send a photo</h3><p>Book a time online or text us a picture of what’s going.</p></div></div>
+    <div class="hstep"><div class="n">2</div><div><h3>Get your price by text</h3><p>The exact price, before we head out. No surprises at the door.</p></div></div>
+    <div class="hstep"><div class="n">3</div><div><h3>Point, and it’s gone</h3><p>We lift, load and sweep up. Usable stuff gets donated.</p></div></div>
   </div>
 </section>'''
 
@@ -910,7 +909,9 @@ def cta_clean(title="Ready to get your space back?"):
 def build_home(p):
     src = open(os.path.join(ROOT, "_build", "home.html")).read()
     body = src[src.index("<body>") + len("<body>"):]
-    body = (body.replace("[[HEADER]]", header_clean()).replace("[[ZIPFORM]]", zipform("zf")).replace("[[ZIPFORM2]]", zipform("zf2"))
+    hero = hero_clean("<span>Two brothers</span> <span>from Farmington.</span> <em>We’ll haul it.</em>",
+                      "Furniture, appliances, garages and full cleanouts. Send a photo, get your exact price by text before we head out, then just point.")
+    body = (body.replace("[[HEADER]]", header_clean()).replace("[[HERO]]", hero).replace("[[ZIPFORM]]", zipform("zf")).replace("[[ZIPFORM2]]", zipform("zf2"))
                 .replace("[[REVIEWS]]", "".join(rev_card(r) for r in REVIEWS[:3])).replace("[[FOOT]]", foot_clean()))
     faq_items = [(html.unescape(re.sub(r"<[^>]+>", "", q)), html.unescape(re.sub(r"<[^>]+>", "", a)))
                  for q, a in re.findall(r"<details><summary>(.*?)</summary><p>(.*?)</p></details>", body, re.S)]
